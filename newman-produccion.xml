@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="CanchaYa API · Pruebas de validación (Actividad 5)" tests="27" time="2.637">
+  <testsuite name="1. Sistema / GET Salud del servicio y la base de datos" id="433e4c77-21eb-4724-b76c-8ca7e9e2a194" timestamp="2026-12-14T18:35:20.159Z" tests="5" failures="0" errors="0" time="0.146">
+    <testcase name="[global] Responde en menos de 10 s" time="0.146" classname="1SistemaGetSaludDelServicioYLaBaseDeDatos"/>
+    <testcase name="Responde 200" time="0.146" classname="1SistemaGetSaludDelServicioYLaBaseDeDatos"/>
+    <testcase name="Responde JSON" time="0.146" classname="1SistemaGetSaludDelServicioYLaBaseDeDatos"/>
+    <testcase name="La API y la base de datos están en línea" time="0.146" classname="1SistemaGetSaludDelServicioYLaBaseDeDatos"/>
+    <testcase name="Tiempo de respuesta menor a 10 s (incluye arranque en frío)" time="0.146" classname="1SistemaGetSaludDelServicioYLaBaseDeDatos"/>
+  </testsuite>
+  <testsuite name="1. Sistema / GET Ruta inexistente (404)" id="0ef8e600-7023-4bbc-9ca1-b54d7fbd81ef" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.073">
+    <testcase name="[global] Responde en menos de 10 s" time="0.073" classname="1SistemaGetRutaInexistente404"/>
+    <testcase name="Responde 404" time="0.073" classname="1SistemaGetRutaInexistente404"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.073" classname="1SistemaGetRutaInexistente404"/>
+  </testsuite>
+  <testsuite name="2. Autenticación / POST Login con contraseña incorrecta (401)" id="0680ebc1-3435-42f7-abea-977185d921c3" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.157">
+    <testcase name="[global] Responde en menos de 10 s" time="0.157" classname="2AutenticacionPostLoginConContrasenaIncorrecta401"/>
+    <testcase name="Responde 401" time="0.157" classname="2AutenticacionPostLoginConContrasenaIncorrecta401"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.157" classname="2AutenticacionPostLoginConContrasenaIncorrecta401"/>
+    <testcase name="No entrega token" time="0.157" classname="2AutenticacionPostLoginConContrasenaIncorrecta401"/>
+  </testsuite>
+  <testsuite name="2. Autenticación / POST Login con datos inválidos e inyección NoSQL (400)" id="d833156d-8248-4b97-aec4-c70d6d22acc4" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.075">
+    <testcase name="[global] Responde en menos de 10 s" time="0.075" classname="2AutenticacionPostLoginConDatosInvalidosEInyeccionNoSql400"/>
+    <testcase name="Responde 400" time="0.075" classname="2AutenticacionPostLoginConDatosInvalidosEInyeccionNoSql400"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.075" classname="2AutenticacionPostLoginConDatosInvalidosEInyeccionNoSql400"/>
+    <testcase name="Señala los campos email y password" time="0.075" classname="2AutenticacionPostLoginConDatosInvalidosEInyeccionNoSql400"/>
+  </testsuite>
+  <testsuite name="2. Autenticación / POST Login administrador (200)" id="c6791758-1e20-4071-8634-37369cfbd2e5" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.156">
+    <testcase name="[global] Responde en menos de 10 s" time="0.156" classname="2AutenticacionPostLoginAdministrador200"/>
+    <testcase name="Responde 200" time="0.156" classname="2AutenticacionPostLoginAdministrador200"/>
+    <testcase name="Entrega un JWT con tres partes" time="0.156" classname="2AutenticacionPostLoginAdministrador200"/>
+    <testcase name="No expone la contraseña del usuario" time="0.156" classname="2AutenticacionPostLoginAdministrador200"/>
+  </testsuite>
+  <testsuite name="2. Autenticación / GET Perfil del administrador (200)" id="28608d2a-4b57-446f-a92c-5530066112bb" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.088">
+    <testcase name="[global] Responde en menos de 10 s" time="0.088" classname="2AutenticacionGetPerfilDelAdministrador200"/>
+    <testcase name="Responde 200" time="0.088" classname="2AutenticacionGetPerfilDelAdministrador200"/>
+    <testcase name="El rol es admin" time="0.088" classname="2AutenticacionGetPerfilDelAdministrador200"/>
+  </testsuite>
+  <testsuite name="3. Canchas / GET Listar canchas (200)" id="ef9c4e96-3daf-4faf-9a98-7130c39fbf22" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.079">
+    <testcase name="[global] Responde en menos de 10 s" time="0.079" classname="3CanchasGetListarCanchas200"/>
+    <testcase name="Responde 200" time="0.079" classname="3CanchasGetListarCanchas200"/>
+    <testcase name="Devuelve una lista" time="0.079" classname="3CanchasGetListarCanchas200"/>
+    <testcase name="Cada cancha tiene nombre, deporte y precioHora" time="0.079" classname="3CanchasGetListarCanchas200"/>
+  </testsuite>
+  <testsuite name="3. Canchas / POST Crear cancha sin token (401)" id="be55be1c-943d-4828-b185-b4383109c3ad" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.069">
+    <testcase name="[global] Responde en menos de 10 s" time="0.069" classname="3CanchasPostCrearCanchaSinToken401"/>
+    <testcase name="Responde 401" time="0.069" classname="3CanchasPostCrearCanchaSinToken401"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.069" classname="3CanchasPostCrearCanchaSinToken401"/>
+  </testsuite>
+  <testsuite name="3. Canchas / POST Crear cancha con datos inválidos (400)" id="543ae753-e648-4da6-a090-cb5ebbef02b5" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.072">
+    <testcase name="[global] Responde en menos de 10 s" time="0.072" classname="3CanchasPostCrearCanchaConDatosInvalidos400"/>
+    <testcase name="Responde 400" time="0.072" classname="3CanchasPostCrearCanchaConDatosInvalidos400"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.072" classname="3CanchasPostCrearCanchaConDatosInvalidos400"/>
+    <testcase name="Detalla los campos inválidos" time="0.072" classname="3CanchasPostCrearCanchaConDatosInvalidos400"/>
+  </testsuite>
+  <testsuite name="3. Canchas / POST Crear cancha (201)" id="27c9115d-ecf0-4fb2-9d6e-83bc56f86559" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.103">
+    <testcase name="[global] Responde en menos de 10 s" time="0.103" classname="3CanchasPostCrearCancha201"/>
+    <testcase name="Responde 201 Created" time="0.103" classname="3CanchasPostCrearCancha201"/>
+    <testcase name="Devuelve la cancha creada con _id" time="0.103" classname="3CanchasPostCrearCancha201"/>
+    <testcase name="Incluye la cabecera Location" time="0.103" classname="3CanchasPostCrearCancha201"/>
+  </testsuite>
+  <testsuite name="3. Canchas / POST Crear cancha con nombre repetido (409)" id="ec18dca5-970c-4314-b9fd-b086e597b242" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.082">
+    <testcase name="[global] Responde en menos de 10 s" time="0.082" classname="3CanchasPostCrearCanchaConNombreRepetido409"/>
+    <testcase name="Responde 409" time="0.082" classname="3CanchasPostCrearCanchaConNombreRepetido409"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.082" classname="3CanchasPostCrearCanchaConNombreRepetido409"/>
+  </testsuite>
+  <testsuite name="3. Canchas / GET Detalle de cancha (200)" id="002b5343-ec7b-4e06-ba75-be45ce6bb052" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.086">
+    <testcase name="[global] Responde en menos de 10 s" time="0.086" classname="3CanchasGetDetalleDeCancha200"/>
+    <testcase name="Responde 200" time="0.086" classname="3CanchasGetDetalleDeCancha200"/>
+    <testcase name="Es la cancha creada" time="0.086" classname="3CanchasGetDetalleDeCancha200"/>
+  </testsuite>
+  <testsuite name="3. Canchas / PUT Actualizar precio de la cancha (200)" id="8fb927c6-cee8-4ad2-9058-9df34a8c2318" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.094">
+    <testcase name="[global] Responde en menos de 10 s" time="0.094" classname="3CanchasPutActualizarPrecioDeLaCancha200"/>
+    <testcase name="Responde 200" time="0.094" classname="3CanchasPutActualizarPrecioDeLaCancha200"/>
+    <testcase name="El precio quedó en 100000" time="0.094" classname="3CanchasPutActualizarPrecioDeLaCancha200"/>
+  </testsuite>
+  <testsuite name="3. Canchas / GET Cancha inexistente (404)" id="2a4681c4-91be-49b4-a3de-94f0338cf549" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.079">
+    <testcase name="[global] Responde en menos de 10 s" time="0.079" classname="3CanchasGetCanchaInexistente404"/>
+    <testcase name="Responde 404" time="0.079" classname="3CanchasGetCanchaInexistente404"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.079" classname="3CanchasGetCanchaInexistente404"/>
+  </testsuite>
+  <testsuite name="3. Canchas / GET Cancha con id mal formado (400)" id="86c0f251-f41b-4e43-8afe-d06f52d18796" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.074">
+    <testcase name="[global] Responde en menos de 10 s" time="0.074" classname="3CanchasGetCanchaConIdMalFormado400"/>
+    <testcase name="Responde 400" time="0.074" classname="3CanchasGetCanchaConIdMalFormado400"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.074" classname="3CanchasGetCanchaConIdMalFormado400"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / POST Crear reserva (201)" id="c0238f65-fc82-4d0b-9449-4ccf988862aa" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.197">
+    <testcase name="[global] Responde en menos de 10 s" time="0.197" classname="4ReservasYLimpiezaPostCrearReserva201"/>
+    <testcase name="Responde 201 Created" time="0.197" classname="4ReservasYLimpiezaPostCrearReserva201"/>
+    <testcase name="Reserva confirmada con valor calculado" time="0.197" classname="4ReservasYLimpiezaPostCrearReserva201"/>
+    <testcase name="Trae los datos de la cancha (populate)" time="0.197" classname="4ReservasYLimpiezaPostCrearReserva201"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / POST Reserva con horario ocupado (409)" id="a0ee27d9-f610-47a6-8910-090ae766b878" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.087">
+    <testcase name="[global] Responde en menos de 10 s" time="0.087" classname="4ReservasYLimpiezaPostReservaConHorarioOcupado409"/>
+    <testcase name="Responde 409" time="0.087" classname="4ReservasYLimpiezaPostReservaConHorarioOcupado409"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.087" classname="4ReservasYLimpiezaPostReservaConHorarioOcupado409"/>
+    <testcase name="Indica con qué horario choca" time="0.087" classname="4ReservasYLimpiezaPostReservaConHorarioOcupado409"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / POST Reserva en fecha pasada (400)" id="96bfa1e5-22f3-48e0-a39a-a14c6d999c27" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.093">
+    <testcase name="[global] Responde en menos de 10 s" time="0.093" classname="4ReservasYLimpiezaPostReservaEnFechaPasada400"/>
+    <testcase name="Responde 400" time="0.093" classname="4ReservasYLimpiezaPostReservaEnFechaPasada400"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.093" classname="4ReservasYLimpiezaPostReservaEnFechaPasada400"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / POST Reserva con teléfono inválido (400)" id="593fc6b0-f77e-49d9-babf-664dc94cfb3c" timestamp="2026-12-14T18:35:20.159Z" tests="4" failures="0" errors="0" time="0.087">
+    <testcase name="[global] Responde en menos de 10 s" time="0.087" classname="4ReservasYLimpiezaPostReservaConTelefonoInvalido400"/>
+    <testcase name="Responde 400" time="0.087" classname="4ReservasYLimpiezaPostReservaConTelefonoInvalido400"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.087" classname="4ReservasYLimpiezaPostReservaConTelefonoInvalido400"/>
+    <testcase name="Señala el campo clienteTelefono" time="0.087" classname="4ReservasYLimpiezaPostReservaConTelefonoInvalido400"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / GET Disponibilidad de la cancha (200)" id="4d02d09f-ce14-40b8-9695-3f376b76892d" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.107">
+    <testcase name="[global] Responde en menos de 10 s" time="0.107" classname="4ReservasYLimpiezaGetDisponibilidadDeLaCancha200"/>
+    <testcase name="Responde 200" time="0.107" classname="4ReservasYLimpiezaGetDisponibilidadDeLaCancha200"/>
+    <testcase name="Muestra 19:00-21:00 como ocupado" time="0.107" classname="4ReservasYLimpiezaGetDisponibilidadDeLaCancha200"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / GET Listar reservas por cancha y fecha (200)" id="f34c73f1-dac7-4729-afa4-aafd84163462" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.088">
+    <testcase name="[global] Responde en menos de 10 s" time="0.088" classname="4ReservasYLimpiezaGetListarReservasPorCanchaYFecha200"/>
+    <testcase name="Responde 200" time="0.088" classname="4ReservasYLimpiezaGetListarReservasPorCanchaYFecha200"/>
+    <testcase name="Devuelve exactamente la reserva creada" time="0.088" classname="4ReservasYLimpiezaGetListarReservasPorCanchaYFecha200"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / PUT Modificar horario de la reserva (200)" id="f67c05a4-c680-480e-a456-3fdb175cd7e0" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.117">
+    <testcase name="[global] Responde en menos de 10 s" time="0.117" classname="4ReservasYLimpiezaPutModificarHorarioDeLaReserva200"/>
+    <testcase name="Responde 200" time="0.117" classname="4ReservasYLimpiezaPutModificarHorarioDeLaReserva200"/>
+    <testcase name="Recalcula el valor total" time="0.117" classname="4ReservasYLimpiezaPutModificarHorarioDeLaReserva200"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / PATCH Cancelar reserva (200)" id="4a533f37-8e94-41d8-a1b5-28085a1923c6" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.090">
+    <testcase name="[global] Responde en menos de 10 s" time="0.090" classname="4ReservasYLimpiezaPatchCancelarReserva200"/>
+    <testcase name="Responde 200" time="0.090" classname="4ReservasYLimpiezaPatchCancelarReserva200"/>
+    <testcase name="Estado cancelada" time="0.090" classname="4ReservasYLimpiezaPatchCancelarReserva200"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / DELETE Eliminar reserva sin token (401)" id="d0bfe1d2-1283-478b-b7ff-75839460c68d" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.080">
+    <testcase name="[global] Responde en menos de 10 s" time="0.080" classname="4ReservasYLimpiezaDeleteEliminarReservaSinToken401"/>
+    <testcase name="Responde 401" time="0.080" classname="4ReservasYLimpiezaDeleteEliminarReservaSinToken401"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.080" classname="4ReservasYLimpiezaDeleteEliminarReservaSinToken401"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / DELETE Eliminar reserva (204)" id="8bfb054c-9626-4736-bdb6-ed124bc7080d" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.074">
+    <testcase name="[global] Responde en menos de 10 s" time="0.074" classname="4ReservasYLimpiezaDeleteEliminarReserva204"/>
+    <testcase name="Responde 204 No Content" time="0.074" classname="4ReservasYLimpiezaDeleteEliminarReserva204"/>
+    <testcase name="Sin cuerpo" time="0.074" classname="4ReservasYLimpiezaDeleteEliminarReserva204"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / GET Reserva eliminada (404)" id="fe674324-613f-4866-b8b2-9487e992c7e1" timestamp="2026-12-14T18:35:20.159Z" tests="3" failures="0" errors="0" time="0.089">
+    <testcase name="[global] Responde en menos de 10 s" time="0.089" classname="4ReservasYLimpiezaGetReservaEliminada404"/>
+    <testcase name="Responde 404" time="0.089" classname="4ReservasYLimpiezaGetReservaEliminada404"/>
+    <testcase name="Error en formato uniforme { error: { codigo, mensaje, detalles } }" time="0.089" classname="4ReservasYLimpiezaGetReservaEliminada404"/>
+  </testsuite>
+  <testsuite name="4. Reservas y limpieza / DELETE Eliminar cancha de prueba (204)" id="983f91a8-5826-4f6f-be12-25bad5bf0715" timestamp="2026-12-14T18:35:20.159Z" tests="2" failures="0" errors="0" time="0.095">
+    <testcase name="[global] Responde en menos de 10 s" time="0.095" classname="4ReservasYLimpiezaDeleteEliminarCanchaDePrueba204"/>
+    <testcase name="Responde 204 No Content" time="0.095" classname="4ReservasYLimpiezaDeleteEliminarCanchaDePrueba204"/>
+  </testsuite>
+</testsuites>

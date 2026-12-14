@@ -1,0 +1,205 @@
+
+> api:produccion
+> node scripts/newman.js produccion
+
+newman
+
+CanchaYa API · Pruebas de validación (Actividad 5)
+
+❏ 1. Sistema
+↳ GET Salud del servicio y la base de datos
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/health [200 OK, 1.12kB, 146ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Responde JSON
+  ✓  La API y la base de datos están en línea
+  ✓  Tiempo de respuesta menor a 10 s (incluye arranque en frío)
+
+↳ GET Ruta inexistente (404)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/no-existe [404 Not Found, 1.14kB, 73ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 404
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+❏ 2. Autenticación
+↳ POST Login con contraseña incorrecta (401)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/auth/login [401 Unauthorized, 1.14kB, 157ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 401
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+  ✓  No entrega token
+
+↳ POST Login con datos inválidos e inyección NoSQL (400)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/auth/login [400 Bad Request, 1.28kB, 75ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 400
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+  ✓  Señala los campos email y password
+
+↳ POST Login administrador (200)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/auth/login [200 OK, 1.42kB, 156ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Entrega un JWT con tres partes
+  ✓  No expone la contraseña del usuario
+
+↳ GET Perfil del administrador (200)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/auth/perfil [200 OK, 1.21kB, 88ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  El rol es admin
+
+❏ 3. Canchas
+↳ GET Listar canchas (200)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas [200 OK, 2.99kB, 79ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Devuelve una lista
+  ✓  Cada cancha tiene nombre, deporte y precioHora
+
+↳ POST Crear cancha sin token (401)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas [401 Unauthorized, 1.16kB, 69ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 401
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+↳ POST Crear cancha con datos inválidos (400)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas [400 Bad Request, 1.5kB, 72ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 400
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+  ✓  Detalla los campos inválidos
+
+↳ POST Crear cancha (201)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas [201 Created, 1.52kB, 103ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 201 Created
+  ✓  Devuelve la cancha creada con _id
+  ✓  Incluye la cabecera Location
+
+↳ POST Crear cancha con nombre repetido (409)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas [409 Conflict, 1.14kB, 82ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 409
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+↳ GET Detalle de cancha (200)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas/6b2036e90f9e38ba02a58255 [200 OK, 1.47kB, 86ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Es la cancha creada
+
+↳ PUT Actualizar precio de la cancha (200)
+  PUT https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas/6b2036e90f9e38ba02a58255 [200 OK, 1.47kB, 94ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  El precio quedó en 100000
+
+↳ GET Cancha inexistente (404)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas/66a1f0c2e4b0a1b2c3d4e5f6 [404 Not Found, 1.11kB, 79ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 404
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+↳ GET Cancha con id mal formado (400)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas/123 [400 Bad Request, 1.21kB, 74ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 400
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+❏ 4. Reservas y limpieza
+↳ POST Crear reserva (201)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas [201 Created, 1.62kB, 197ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 201 Created
+  ✓  Reserva confirmada con valor calculado
+  ✓  Trae los datos de la cancha (populate)
+
+↳ POST Reserva con horario ocupado (409)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas [409 Conflict, 1.24kB, 87ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 409
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+  ✓  Indica con qué horario choca
+
+↳ POST Reserva en fecha pasada (400)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas [400 Bad Request, 1.15kB, 93ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 400
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+↳ POST Reserva con teléfono inválido (400)
+  POST https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas [400 Bad Request, 1.24kB, 87ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 400
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+  ✓  Señala el campo clienteTelefono
+
+↳ GET Disponibilidad de la cancha (200)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas/6b2036e90f9e38ba02a58255/disponibilidad?fecha=2027-01-13 [200 OK, 1.28kB, 107ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Muestra 19:00-21:00 como ocupado
+
+↳ GET Listar reservas por cancha y fecha (200)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas?cancha=6b2036e90f9e38ba02a58255&fecha=2027-01-13 [200 OK, 1.56kB, 88ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Devuelve exactamente la reserva creada
+
+↳ PUT Modificar horario de la reserva (200)
+  PUT https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas/6b2036e90f9e38ba02a58257 [200 OK, 1.56kB, 117ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Recalcula el valor total
+
+↳ PATCH Cancelar reserva (200)
+  PATCH https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas/6b2036e90f9e38ba02a58257/cancelar [200 OK, 1.56kB, 90ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 200
+  ✓  Estado cancelada
+
+↳ DELETE Eliminar reserva sin token (401)
+  DELETE https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas/6b2036e90f9e38ba02a58257 [401 Unauthorized, 1.16kB, 80ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 401
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+↳ DELETE Eliminar reserva (204)
+  DELETE https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas/6b2036e90f9e38ba02a58257 [204 No Content, 946B, 74ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 204 No Content
+  ✓  Sin cuerpo
+
+↳ GET Reserva eliminada (404)
+  GET https://canchaya-api-7eani7e7ha-uc.a.run.app/api/reservas/6b2036e90f9e38ba02a58257 [404 Not Found, 1.11kB, 89ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 404
+  ✓  Error en formato uniforme { error: { codigo, mensaje, detalles } }
+
+↳ DELETE Eliminar cancha de prueba (204)
+  DELETE https://canchaya-api-7eani7e7ha-uc.a.run.app/api/canchas/6b2036e90f9e38ba02a58255 [204 No Content, 946B, 95ms]
+  ✓  [global] Responde en menos de 10 s
+  ✓  Responde 204 No Content
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                27 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                54 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 2 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                91 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 3.1s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 8.55kB (approx)                            │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 97ms [min: 69ms, max: 197ms, s.d.: 30ms] │
+└─────────────────────────────────────────────────────────────────┘
+
+Todas las aserciones pasaron.

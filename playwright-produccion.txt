@@ -1,0 +1,36 @@
+
+> e2e
+> playwright test
+
+
+Running 27 tests using 2 workers
+
+  ✓   2 [movil] › e2e/interfaz.spec.js:13:3 › Conectividad cliente → API en la nube › E2E-01 el catálogo consume la API con CORS habilitado para el sitio (948ms)
+  ✓   1 [movil] › e2e/interfaz.spec.js:25:3 › Conectividad cliente → API en la nube › E2E-02 el detalle de una cancha carga su disponibilidad desde la API (1.1s)
+  ✓   4 [movil] › e2e/interfaz.spec.js:50:3 › Validación de formularios en la interfaz › E2E-04 el celular solo acepta dígitos y exige que empiece por 3 (457ms)
+  ✓   3 [movil] › e2e/interfaz.spec.js:38:3 › Validación de formularios en la interfaz › E2E-03 reservar sin datos muestra los errores por campo y no envía nada (594ms)
+  ✓   6 [movil] › e2e/interfaz.spec.js:73:3 › Validación de formularios en la interfaz › E2E-06 una ruta inexistente muestra la página 404 del sitio (337ms)
+  ✓   5 [movil] › e2e/interfaz.spec.js:61:3 › Validación de formularios en la interfaz › E2E-05 el login valida correo y contraseña antes de llamar a la API (438ms)
+  ✓   8 [movil] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 catalogo: sin desborde horizontal y con el menú adecuado (1.4s)
+  ✓   7 [movil] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 inicio: sin desborde horizontal y con el menú adecuado (1.5s)
+  ✓  10 [tableta] › e2e/interfaz.spec.js:13:3 › Conectividad cliente → API en la nube › E2E-01 el catálogo consume la API con CORS habilitado para el sitio (484ms)
+  ✓   9 [movil] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 reserva: sin desborde horizontal y con el menú adecuado (1.2s)
+  ✓  11 [tableta] › e2e/interfaz.spec.js:25:3 › Conectividad cliente → API en la nube › E2E-02 el detalle de una cancha carga su disponibilidad desde la API (561ms)
+  ✓  12 [tableta] › e2e/interfaz.spec.js:50:3 › Validación de formularios en la interfaz › E2E-04 el celular solo acepta dígitos y exige que empiece por 3 (433ms)
+  ✓  13 [tableta] › e2e/interfaz.spec.js:38:3 › Validación de formularios en la interfaz › E2E-03 reservar sin datos muestra los errores por campo y no envía nada (433ms)
+  ✓  14 [tableta] › e2e/interfaz.spec.js:61:3 › Validación de formularios en la interfaz › E2E-05 el login valida correo y contraseña antes de llamar a la API (350ms)
+  ✓  15 [tableta] › e2e/interfaz.spec.js:73:3 › Validación de formularios en la interfaz › E2E-06 una ruta inexistente muestra la página 404 del sitio (410ms)
+  ✓  16 [tableta] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 inicio: sin desborde horizontal y con el menú adecuado (1.0s)
+  ✓  17 [tableta] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 catalogo: sin desborde horizontal y con el menú adecuado (985ms)
+  ✓  18 [tableta] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 reserva: sin desborde horizontal y con el menú adecuado (945ms)
+  ✓  19 [escritorio] › e2e/interfaz.spec.js:13:3 › Conectividad cliente → API en la nube › E2E-01 el catálogo consume la API con CORS habilitado para el sitio (511ms)
+  ✓  20 [escritorio] › e2e/interfaz.spec.js:38:3 › Validación de formularios en la interfaz › E2E-03 reservar sin datos muestra los errores por campo y no envía nada (322ms)
+  ✓  22 [escritorio] › e2e/interfaz.spec.js:50:3 › Validación de formularios en la interfaz › E2E-04 el celular solo acepta dígitos y exige que empiece por 3 (451ms)
+  ✓  21 [escritorio] › e2e/interfaz.spec.js:25:3 › Conectividad cliente → API en la nube › E2E-02 el detalle de una cancha carga su disponibilidad desde la API (641ms)
+  ✓  23 [escritorio] › e2e/interfaz.spec.js:61:3 › Validación de formularios en la interfaz › E2E-05 el login valida correo y contraseña antes de llamar a la API (363ms)
+  ✓  24 [escritorio] › e2e/interfaz.spec.js:73:3 › Validación de formularios en la interfaz › E2E-06 una ruta inexistente muestra la página 404 del sitio (281ms)
+  ✓  25 [escritorio] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 inicio: sin desborde horizontal y con el menú adecuado (1.0s)
+  ✓  26 [escritorio] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 catalogo: sin desborde horizontal y con el menú adecuado (998ms)
+  ✓  27 [escritorio] › e2e/interfaz.spec.js:85:5 › Diseño responsivo › E2E-07 reserva: sin desborde horizontal y con el menú adecuado (864ms)
+
+  27 passed (12.0s)
