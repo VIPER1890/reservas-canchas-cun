@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Ejecuta una función asíncrona al montar el componente (y cuando cambian sus dependencias)
@@ -6,19 +6,23 @@ import { useCallback, useEffect, useState } from 'react';
  */
 export function useApi(funcion, dependencias = []) {
   const [estado, setEstado] = useState({ datos: null, cargando: true, error: null });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const ejecutar = useCallback(funcion, dependencias);
+  const funcionRef = useRef(funcion);
+  useEffect(() => {
+    funcionRef.current = funcion;
+  });
+  const clave = JSON.stringify(dependencias);
 
   const cargar = useCallback(() => {
     let activo = true;
     setEstado((previo) => ({ ...previo, cargando: true, error: null }));
-    ejecutar()
+    funcionRef.current()
       .then((datos) => activo && setEstado({ datos, cargando: false, error: null }))
       .catch((error) => activo && setEstado({ datos: null, cargando: false, error }));
     return () => {
       activo = false;
     };
-  }, [ejecutar]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave]);
 
   useEffect(() => cargar(), [cargar]);
 

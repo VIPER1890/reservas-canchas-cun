@@ -4,29 +4,28 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-@layer components {
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .btn-primario {
-    @apply btn bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:ring-emerald-600;
-  }
-  .btn-secundario {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400;
-  }
-  .btn-peligro {
-    @apply btn bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500;
-  }
-  .campo {
-    @apply mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30;
-  }
-  .campo-error {
-    @apply border-red-500 focus:border-red-500 focus:ring-red-500/30;
-  }
-  .etiqueta {
-    @apply block text-sm font-medium text-slate-700;
-  }
-  .tarjeta {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
-  }
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
 }
+@utility btn-primario {
+  @apply btn bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:ring-emerald-600;
+}
+@utility btn-secundario {
+  @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400;
+}
+@utility btn-peligro {
+  @apply btn bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500;
+}
+@utility campo {
+  @apply mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30;
+}
+@utility campo-error {
+  @apply border-red-500 focus:border-red-500 focus:ring-red-500/30;
+}
+@utility etiqueta {
+  @apply block text-sm font-medium text-slate-700;
+}
+@utility tarjeta {
+  @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+}
+
