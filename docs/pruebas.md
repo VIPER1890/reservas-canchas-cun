@@ -1,4 +1,207 @@
-# Matriz de casos de prueba (Actividad 5)
+# Serie de pruebas de validación (Actividad 5)
 
-| ID | Tipo | Descripción | Entrada | Resultado esperado | Resultado obtenido | Evidencia |
-|---|---|---|---|---|---|---|
+**Proyecto:** CanchaYa · **Responsable (A):** Yesid Puentes · **Apoyo:** Camilo
+
+Esta es la estrategia de QA, la matriz de casos de prueba y la guía para ejecutar cada suite. Todo lo descrito está en el repositorio y corre solo en GitHub Actions.
+
+## 1. Estrategia de validación
+
+| Nivel | Herramienta | Qué valida | Dónde está | Cantidad |
+|---|---|---|---|---:|
+| Unitarias backend | Jest + mocks (`jest.mock`, `jest.fn`) | Utilidades de horas, middlewares JWT y de errores, reglas de negocio del servicio de reservas sin base de datos | `backend/tests/unit/` | 19 |
+| Integración backend | Jest + Supertest + MongoDB | Endpoints completos (rutas → controladores → servicios → MongoDB), seguridad de entradas, CORS y cabeceras | `backend/tests/integracion/` | 25 |
+| Unitarias frontend | Vitest | Validaciones de formularios del cliente y cálculo de horarios | `frontend/src/utils/*.test.js` | 12 |
+| API / endpoints | Postman + Newman | 27 peticiones con 91 aserciones sobre GET, POST, PUT, PATCH y DELETE, con casos exitosos y de error | `tests/postman/` | 27 |
+| Funcionales de interfaz | Playwright | Formularios, diseño responsivo (móvil, tableta y escritorio) y comunicación cliente → API en la nube | `tests/e2e/` | 9 × 3 pantallas = 27 |
+
+**Criterios de aceptación:** todos los casos pasan, todos los errores responden en el formato uniforme `{ "error": { "codigo", "mensaje", "detalles" } }` con el código HTTP correcto, y ninguna respuesta expone contraseñas, hashes ni trazas internas.
+
+**Integración continua:** `.github/workflows/backend.yml` corre Jest en cada cambio del backend y `.github/workflows/qa.yml` corre Vitest, Newman y Playwright en cada PR. Los reportes HTML y las capturas quedan como artefacto `reportes-qa` en la ejecución de GitHub Actions.
+
+## 2. Matriz de casos de prueba
+
+Estado: ✅ pasó · ⏳ pendiente de ejecutar en producción. La columna **Local / CI** se verificó el 14/12/2026 con MongoDB 7 local. La columna **Producción** se llena al correr la colección contra Cloud Run (ver sección 4).
+
+### 2.1 Pruebas de API (colección Postman)
+
+| ID | Método y ruta | Caso | Tipo | Resultado esperado | Local / CI | Producción |
+|---|---|---|---|---|:---:|:---:|
+| API-01 | GET `/health` | Salud de la API y la base de datos | Éxito | 200, `estado: ok`, `baseDeDatos: conectada` | ✅ | ⏳ |
+| API-02 | GET `/no-existe` | Ruta inexistente | Error | 404 `RUTA_NO_ENCONTRADA` en JSON | ✅ | ⏳ |
+| API-03 | POST `/auth/login` | Contraseña incorrecta | Error | 401 `CREDENCIALES_INVALIDAS`, sin token | ✅ | ⏳ |
+| API-04 | POST `/auth/login` | Correo mal formado e inyección NoSQL `{"$ne": null}` | Seguridad | 400 `DATOS_INVALIDOS` en `email` y `password` | ✅ | ⏳ |
+| API-05 | POST `/auth/login` | Login del administrador | Éxito | 200, JWT de 3 partes, sin contraseña en la respuesta | ✅ | ⏳ |
+| API-06 | GET `/auth/perfil` | Perfil con token | Éxito | 200, rol `admin` | ✅ | ⏳ |
+| API-07 | GET `/canchas` | Catálogo | Éxito | 200, lista con `_id`, `nombre`, `deporte`, `precioHora` | ✅ | ⏳ |
+| API-08 | POST `/canchas` | Crear sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ⏳ |
+| API-09 | POST `/canchas` | Datos inválidos | Error | 400 con detalle en `nombre`, `deporte`, `ubicacion`, `precioHora` | ✅ | ⏳ |
+| API-10 | POST `/canchas` | Crear cancha de prueba | Éxito | 201, cabecera `Location`, `activa: true` | ✅ | ⏳ |
+| API-11 | POST `/canchas` | Nombre repetido | Error | 409 `DUPLICADO` | ✅ | ⏳ |
+| API-12 | GET `/canchas/:id` | Detalle | Éxito | 200, la cancha creada | ✅ | ⏳ |
+| API-13 | PUT `/canchas/:id` | Actualizar precio | Éxito | 200, `precioHora: 100000` | ✅ | ⏳ |
+| API-14 | GET `/canchas/:id` | Id que no existe | Error | 404 `NO_ENCONTRADO` | ✅ | ⏳ |
+| API-15 | GET `/canchas/123` | Id mal formado | Error | 400 | ✅ | ⏳ |
+| API-16 | POST `/reservas` | Reservar 19:00 a 21:00 | Éxito | 201, `confirmada`, `valorTotal: 200000` | ✅ | ⏳ |
+| API-17 | POST `/reservas` | Horario que se cruza (20:00 a 22:00) | Regla de negocio | 409 `HORARIO_OCUPADO` con el horario que choca | ✅ | ⏳ |
+| API-18 | POST `/reservas` | Fecha pasada | Error | 400 `FECHA_PASADA` | ✅ | ⏳ |
+| API-19 | POST `/reservas` | Teléfono con letras | Error | 400 en `clienteTelefono` | ✅ | ⏳ |
+| API-20 | GET `/canchas/:id/disponibilidad` | Horarios ocupados | Éxito | 200, 19:00 a 21:00 ocupado | ✅ | ⏳ |
+| API-21 | GET `/reservas?cancha&fecha` | Filtro de reservas | Éxito | 200, exactamente la reserva creada | ✅ | ⏳ |
+| API-22 | PUT `/reservas/:id` | Cambiar a 08:00 a 09:30 | Éxito | 200, `valorTotal: 150000` recalculado | ✅ | ⏳ |
+| API-23 | PATCH `/reservas/:id/cancelar` | Cancelar | Éxito | 200, `estado: cancelada` | ✅ | ⏳ |
+| API-24 | DELETE `/reservas/:id` | Eliminar sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ⏳ |
+| API-25 | DELETE `/reservas/:id` | Eliminar como administrador | Éxito | 204 sin cuerpo | ✅ | ⏳ |
+| API-26 | GET `/reservas/:id` | Reserva eliminada | Error | 404 `NO_ENCONTRADO` | ✅ | ⏳ |
+| API-27 | DELETE `/canchas/:id` | Limpieza de la cancha de prueba | Éxito | 204 | ✅ | ⏳ |
+
+Además, todas las peticiones verifican que la respuesta llegue en menos de 10 s (aserción global de la colección).
+
+### 2.2 Pruebas unitarias y de integración (backend, Jest)
+
+| ID | Suite | Caso | Resultado esperado | Resultado |
+|---|---|---|---|:---:|
+| UB-01 | Unitaria · horas | Convierte HH:mm a minutos y calcula la duración | 19:30 = 1170 min; 08:00 a 09:30 = 1,5 h | ✅ |
+| UB-02 | Unitaria · horas | Formato de hora de 24 h | `24:00` y `7:00` se rechazan | ✅ |
+| UB-03 | Unitaria · horas | Fechas que no existen | `2027-02-29` y `2027-13-01` se rechazan | ✅ |
+| UB-04 | Unitaria · horas | Hora de Colombia (UTC-5) | 03:00 UTC = 22:00 del día anterior | ✅ |
+| UB-05 | Unitaria · middleware JWT | Sin cabecera Authorization | `next(ApiError 401)` | ✅ |
+| UB-06 | Unitaria · middleware JWT | Token válido | Guarda `req.usuario` y continúa | ✅ |
+| UB-07 | Unitaria · middleware JWT | Token vencido o firmado con otra clave | 401 con mensaje claro | ✅ |
+| UB-08 | Unitaria · middleware de rol | Usuario sin rol admin | 403 `PROHIBIDO` | ✅ |
+| UB-09 | Unitaria · manejador de errores | ApiError de negocio | Código HTTP y formato uniforme | ✅ |
+| UB-10 | Unitaria · manejador de errores | CastError de Mongoose | 400 `ID_INVALIDO` | ✅ |
+| UB-11 | Unitaria · manejador de errores | Índice único duplicado (11000) | 409 `DUPLICADO` | ✅ |
+| UB-12 | Unitaria · manejador de errores | Error inesperado | 500 `ERROR_INTERNO` sin exponer la traza | ✅ |
+| UB-13 | Unitaria · manejador de errores | Ruta no encontrada | 404 con método y ruta | ✅ |
+| UB-14 | Unitaria · servicio (mocks) | Horario libre | Devuelve la cancha | ✅ |
+| UB-15 | Unitaria · servicio (mocks) | Consulta de cruces | Solo reservas confirmadas que se solapan, excluyendo la propia | ✅ |
+| UB-16 | Unitaria · servicio (mocks) | Cruce de horario | 409 `HORARIO_OCUPADO` | ✅ |
+| UB-17 | Unitaria · servicio (mocks) | Cancha inexistente o inactiva | 404 `CANCHA_NO_DISPONIBLE` | ✅ |
+| UB-18 | Unitaria · servicio (mocks) | Fin antes de inicio, fecha pasada o inexistente | 400 sin consultar la base de datos | ✅ |
+| UB-19 | Unitaria · servicio (mocks) | Fuera del horario de atención | 400 `FUERA_DE_HORARIO` | ✅ |
+| IB-01 | Integración · sistema | GET `/api/health` | 200 con la BD conectada | ✅ |
+| IB-02 | Integración · auth | Login válido | 200 con JWT, sin contraseña | ✅ |
+| IB-03 | Integración · auth | Contraseña incorrecta | 401 `CREDENCIALES_INVALIDAS` | ✅ |
+| IB-04 | Integración · auth | Crear cancha sin token | 401 | ✅ |
+| IB-05 | Integración · canchas | Listar, obtener y actualizar | 200 en las tres operaciones | ✅ |
+| IB-06 | Integración · canchas | Datos inválidos | 400 con detalle por campo | ✅ |
+| IB-07 | Integración · canchas | Nombre repetido (sin distinguir mayúsculas) | 409 `DUPLICADO` | ✅ |
+| IB-08 | Integración · canchas | Inexistente y id mal formado | 404 y 400 | ✅ |
+| IB-09 | Integración · canchas | Eliminar con reservas pendientes | 409; sin reservas, 204 | ✅ |
+| IB-10 | Integración · reservas | Crear reserva | 201, `Location` y valor total | ✅ |
+| IB-11 | Integración · reservas | Cruce de horario y horario contiguo | 409; contiguo 201 | ✅ |
+| IB-12 | Integración · reservas | Cancelar libera el horario | 200 y luego 201 | ✅ |
+| IB-13 | Integración · reservas | Horario inválido, fuera de atención, fecha pasada, teléfono | 400 con el código de cada caso | ✅ |
+| IB-14 | Integración · reservas | Modificar revalida y recalcula | 409 si choca; 200 con nuevo valor | ✅ |
+| IB-15 | Integración · reservas | Eliminar exige admin | 401, luego 204 y 404 | ✅ |
+| IB-16 | Integración · reservas | Filtros y disponibilidad | 200 con la reserva y el horario ocupado | ✅ |
+| IB-17 | Integración · seguridad | Cabeceras de helmet | `nosniff`, CSP y sin `X-Powered-By` | ✅ |
+| IB-18 | Integración · seguridad | Preflight CORS de origen permitido | 204 con `Access-Control-Allow-Origin` | ✅ |
+| IB-19 | Integración · seguridad | Origen no permitido | 403 `CORS_NO_PERMITIDO` | ✅ |
+| IB-20 | Integración · seguridad | Ruta inexistente | 404 JSON | ✅ |
+| IB-21 | Integración · seguridad | JSON mal formado | 400 `JSON_INVALIDO` | ✅ |
+| IB-22 | Integración · seguridad | Inyección NoSQL en login | 400, sin token | ✅ |
+| IB-23 | Integración · seguridad | Token con firma alterada | 401 | ✅ |
+| IB-24 | Integración · seguridad | Usuario sin rol admin | 403 `PROHIBIDO` | ✅ |
+| IB-25 | Integración · seguridad | Perfil sin contraseña ni hash | 200 | ✅ |
+
+### 2.3 Pruebas unitarias del frontend (Vitest)
+
+| ID | Caso | Resultado esperado | Resultado |
+|---|---|---|:---:|
+| UF-01 | Reserva completa y correcta | Sin errores | ✅ |
+| UF-02 | Reserva vacía | Error en cancha, nombre, celular, fecha, inicio y fin | ✅ |
+| UF-03 | Celular inválido (corto, no empieza por 3, 11 dígitos, letras) | Error en `clienteTelefono` | ✅ |
+| UF-04 | Fecha pasada y fin antes de inicio | Mensajes "pasado" y "posterior" | ✅ |
+| UF-05 | Horario fuera de atención | "La cancha atiende de 06:00 a 22:00" | ✅ |
+| UF-06 | Cancha válida | Sin errores | ✅ |
+| UF-07 | Precio negativo o con decimales, menos de 1 h de atención | Error por campo | ✅ |
+| UF-08 | Login con correo inválido y contraseña corta | Error en ambos campos | ✅ |
+| UF-09 | Conversión HH:mm y minutos | Ida y vuelta exactas | ✅ |
+| UF-10 | Formato de pesos colombianos | `$ 80.000` | ✅ |
+| UF-11 | Fechas ISO y deportes desconocidos | Se normalizan sin fallar | ✅ |
+| UF-12 | Bloques horarios ocupados | Marca 19:00 y 20:00 si hay reserva 19:00 a 20:30 | ✅ |
+
+### 2.4 Pruebas funcionales de interfaz y conectividad con la nube (Playwright)
+
+Cada caso corre en **móvil** (Pixel 7, 412 px), **tableta** (820 px) y **escritorio** (1440 px).
+
+| ID | Caso | Resultado esperado | Local / CI | Producción |
+|---|---|---|:---:|:---:|
+| E2E-01 | El catálogo consume la API en la nube | GET `/api/canchas` 200 y `Access-Control-Allow-Origin` igual al dominio del sitio; se ven tarjetas | ✅ | ⏳ |
+| E2E-02 | Detalle de cancha | Navega a `/canchas/:id` y carga la disponibilidad (200) | ✅ | ⏳ |
+| E2E-03 | Reservar sin datos | Mensajes por campo, `aria-invalid` y ningún POST a la API | ✅ | ⏳ |
+| E2E-04 | Celular con letras o que no empieza por 3 | Las letras se borran al escribir y aparece el error | ✅ | ⏳ |
+| E2E-05 | Login con datos inválidos | Errores de cliente sin llamar a la API | ✅ | ⏳ |
+| E2E-06 | Ruta inexistente | Página 404 del sitio | ✅ | ⏳ |
+| E2E-07 | Inicio, catálogo y reserva en 3 tamaños | Sin desplazamiento horizontal; menú hamburguesa en móvil y enlaces visibles en tableta y escritorio | ✅ | ⏳ |
+
+## 3. Resultados de la ejecución local (14/12/2026)
+
+| Suite | Comando | Resultado |
+|---|---|---|
+| Backend (Jest) | `cd backend && npm test` | 44 de 44 pruebas pasan (5 suites) |
+| Frontend (Vitest) | `cd frontend && npm test` | 12 de 12 pruebas pasan |
+| API (Newman) | `cd tests && npm run api:local` | 27 peticiones, 91 de 91 aserciones pasan |
+| Interfaz (Playwright) | `cd tests && npm run e2e` con `BASE_URL=http://localhost:5173` | 27 de 27 pasan |
+
+Evidencias: `docs/evidencias/act5-*.png`.
+
+## 4. Cómo ejecutar las pruebas
+
+### 4.1 Postman (con interfaz gráfica, recomendado para las capturas)
+
+1. Abre Postman y usa **Import** para cargar estos tres archivos de `tests/postman/`:
+   `CanchaYa.postman_collection.json`, `CanchaYa-produccion.postman_environment.json` y `CanchaYa-local.postman_environment.json`.
+2. Arriba a la derecha elige el entorno **CanchaYa · produccion**.
+3. Abre ese entorno y escribe la contraseña del administrador en `adminPassword`, en la columna **Current value** (así queda solo en tu equipo y no se sincroniza ni se sube a Git).
+4. Clic derecho en la colección > **Run collection** > **Run CanchaYa API…**. Deja el orden como está: las peticiones comparten el token y los ids.
+5. Al terminar deben aparecer 27 peticiones y todas las pruebas en verde. La colección crea una cancha y una reserva de prueba y las borra al final, así que la base de datos de producción queda igual.
+
+> La primera petición puede tardar unos segundos si Cloud Run estaba en reposo (arranque en frío). Si falla solo por tiempo, ejecuta de nuevo.
+
+### 4.2 Newman (línea de comandos, genera reporte HTML)
+
+```bash
+cd tests
+npm install
+# Linux / macOS / Git Bash
+ADMIN_PASSWORD='la-contraseña' npm run api:produccion
+# Windows PowerShell
+$env:ADMIN_PASSWORD='la-contraseña'; npm run api:produccion
+```
+
+El reporte queda en `tests/reportes/newman-produccion-<fecha>.html` (no incluye la contraseña ni el token). Para la API local usa `npm run api:local` con el backend corriendo en el puerto 8080.
+
+### 4.3 Playwright (interfaz)
+
+```bash
+cd tests
+npm install
+npx playwright install chromium
+npm run e2e            # contra https://canchaya-cun1890.web.app
+npm run e2e:reporte    # abre el reporte HTML
+```
+
+Las capturas de cada pantalla quedan en `tests/reportes/capturas/`. Para probar en local: `BASE_URL=http://localhost:5173 npm run e2e` (PowerShell: `$env:BASE_URL='http://localhost:5173'; npm run e2e`).
+
+### 4.4 Unitarias e integración
+
+```bash
+cd backend && npm test     # necesita Docker o internet para MongoDB en memoria, o MONGODB_URI_TEST
+cd frontend && npm test
+```
+
+## 5. Evidencias para el informe (sección 6)
+
+| Archivo en `docs/evidencias/` | Qué muestra | Quién |
+|---|---|---|
+| `act5-01-jest-backend.png` | 44 pruebas de Jest en verde | Generada |
+| `act5-02-vitest-frontend.png` | 12 pruebas de Vitest en verde | Generada |
+| `act5-03-newman-local.png` | Resumen de Newman: 27 peticiones, 91 aserciones | Generada |
+| `act5-04-playwright-local.png` | Reporte de Playwright: 27 casos en 3 pantallas | Generada |
+| `act5-05-postman-runner-produccion.png` | Collection Runner de Postman contra Cloud Run, todo en verde | Yesid |
+| `act5-06-postman-error-409.png` | Una petición de error abierta (p. ej. API-17, 409 `HORARIO_OCUPADO`) con su pestaña Test Results | Yesid |
+| `act5-07-newman-produccion.png` | Reporte HTML de Newman contra producción | Yesid |
+| `act5-08-playwright-produccion.png` | Reporte de Playwright contra el sitio en producción | Yesid |
+| `act5-09-github-actions-qa.png` | Ejecución verde del flujo "QA · pruebas de validación" | Yesid |

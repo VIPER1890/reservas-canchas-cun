@@ -9,7 +9,7 @@ API RESTful para reservar canchas deportivas. Responsable (A): Camilo ([@VIPER18
 | **Validación** | express-validator (petición) + esquemas Mongoose + `$jsonSchema` en MongoDB |
 | **Seguridad** | JWT + bcrypt, `helmet`, CORS con lista blanca, variables de entorno |
 | **Documentación** | Swagger UI en `/api/docs` (OpenAPI 3 en [`src/docs/openapi.yaml`](src/docs/openapi.yaml)) |
-| **Pruebas** | Jest + Supertest (20 pruebas) |
+| **Pruebas** | Jest + Supertest (44 pruebas) |
 | **Despliegue** | Docker → Google Cloud Run (Actividad 4) |
 
 ## Cómo se cumple la rúbrica de la Actividad 3
@@ -21,7 +21,7 @@ API RESTful para reservar canchas deportivas. Responsable (A): Camilo ([@VIPER18
 | Conexión a motor de BD | MongoDB con Mongoose: [`src/config/db.js`](src/config/db.js), [`src/models/`](src/models/) |
 | Validación de esquemas | [`src/validators/`](src/validators/) + esquemas Mongoose + [`database/esquema.mongodb.js`](database/esquema.mongodb.js) |
 | Manejo estructurado de errores | [`src/middlewares/errores.js`](src/middlewares/errores.js): formato único `{ error: { codigo, mensaje, detalles } }` |
-| Códigos HTTP 200, 201, 204, 400, 401, 403, 404, 409, 500 | Ver tabla de endpoints y pruebas en [`tests/api.test.js`](tests/api.test.js) |
+| Códigos HTTP 200, 201, 204, 400, 401, 403, 404, 409, 500 | Ver tabla de endpoints y pruebas en [`tests/integracion/`](tests/integracion/) |
 | Framework robusto | Express con capas rutas → validadores → controladores → servicios → modelos |
 | **Entregable:** script/esquema de BD | [`database/esquema.mongodb.js`](database/esquema.mongodb.js) (colecciones, validadores e índices) y [`database/seed.js`](database/seed.js) (datos de ejemplo) |
 | **Entregable:** documentación de endpoints | Swagger en `/api/docs` y tabla de abajo |
@@ -147,7 +147,12 @@ npm test
 
 Usa `MONGODB_URI_TEST` si está definida (por ejemplo `mongodb://127.0.0.1:27017/canchaya-test`); si no, levanta un MongoDB en memoria con `mongodb-memory-server` (la primera vez descarga el binario). El script usa `--experimental-vm-modules` porque el driver de MongoDB 7 carga un módulo con `import()` dinámico, que Jest necesita para conectarse.
 
-Resultado actual: **20 pruebas** (4 unitarias de fechas y horas, 16 de integración de endpoints) en verde. La colección Postman y la matriz de casos de la Actividad 5 se construyen sobre estos endpoints.
+Resultado actual: **44 pruebas** en verde:
+
+- `tests/unit/` (19): utilidades de horas, middlewares de JWT y errores, y reglas del servicio de reservas con los modelos simulados (`jest.mock`).
+- `tests/integracion/` (25): endpoints completos con Supertest y MongoDB, más seguridad de entradas (CORS, cabeceras, JSON mal formado, inyección NoSQL, tokens alterados).
+
+La matriz completa de casos de la Actividad 5 está en [`docs/pruebas.md`](../docs/pruebas.md).
 
 ## Imagen Docker / Cloud Run
 

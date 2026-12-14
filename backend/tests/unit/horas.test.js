@@ -1,4 +1,4 @@
-const { aMinutos, duracionHoras, esFechaValida, ahoraNegocio, REGEX_HORA } = require('../src/utils/horas');
+const { aMinutos, duracionHoras, esFechaValida, ahoraNegocio, REGEX_HORA } = require('../../src/utils/horas');
 
 describe('Utilidades de horas (unitarias)', () => {
   test('convierte HH:mm a minutos y calcula la duración en horas', () => {
