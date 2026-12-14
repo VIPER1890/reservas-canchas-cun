@@ -86,15 +86,7 @@ fi
 reintentar gcloud iam service-accounts add-iam-policy-binding "${SA_DESPLIEGUE}" \
   --role roles/iam.workloadIdentityUser \
   --member "principalSet://iam.googleapis.com/projects/${NUMERO}/locations/global/workloadIdentityPools/${POOL_WIF}/attribute.repository_id/${REPO_GITHUB_ID}"
-PROVEEDOR="projects/${NUMERO}/locations/global/workloadIdentityPools/${POOL_WIF}/providers/${PROVEEDOR_WIF}"
 verde "Federación lista."
 
-paso "Listo. Cree estas VARIABLES (no secretos) en GitHub:"
-echo "    Repositorio > Settings > Secrets and variables > Actions > pestaña Variables > New repository variable"
-echo
-printf '    %-18s %s\n' GCP_PROJECT_ID "${PROJECT_ID}"
-printf '    %-18s %s\n' GCP_REGION "${REGION}"
-printf '    %-18s %s\n' GCP_WIF_PROVIDER "${PROVEEDOR}"
-printf '    %-18s %s\n' GCP_DEPLOYER_SA "${SA_DESPLIEGUE}"
-echo
+bash "${DIR_GCP}/mostrar-variables.sh"
 amarillo "Siguiente paso: bash infra/gcp/02-secretos.sh"
