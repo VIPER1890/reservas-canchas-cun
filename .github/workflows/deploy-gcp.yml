@@ -1,0 +1,89 @@
+name: Despliegue · Google Cloud
+
+# Despliega la API en Cloud Run y el frontend en Firebase Hosting.
+# - Automático: al unir cambios en main que toquen backend/, frontend/ o infra/gcp/.
+# - Manual: pestaña Actions > "Despliegue · Google Cloud" > Run workflow.
+# Autenticación sin llaves: federación de identidades (OIDC) creada por infra/gcp/01-preparar-proyecto.sh.
+# Variables requeridas (Settings > Secrets and variables > Actions > Variables):
+#   GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA
+# Si todavía no existen, los trabajos se omiten en lugar de fallar.
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'frontend/**', 'infra/gcp/**', '.github/workflows/deploy-gcp.yml']
+  workflow_dispatch:
+    inputs:
+      componente:
+        description: '¿Qué desplegar?'
+        type: choice
+        options: [todo, backend, frontend]
+        default: todo
+
+concurrency:
+  group: deploy-gcp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # necesario para la federación de identidades (OIDC)
+
+env:
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+
+jobs:
+  backend:
+    name: API → Cloud Run
+    if: vars.GCP_WIF_PROVIDER != '' && (github.event_name == 'push' || inputs.componente != 'frontend')
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.desplegar.outputs.url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Construir, publicar y desplegar
+        id: desplegar
+        run: bash infra/gcp/03-desplegar-backend.sh
+      - name: Resumen
+        env:
+          URL_API: ${{ steps.desplegar.outputs.url }}
+        run: |
+          {
+            echo "### API desplegada en Cloud Run"
+            echo "- API: ${URL_API}/api"
+            echo "- Swagger: ${URL_API}/api/docs"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  frontend:
+    name: Frontend → Firebase Hosting
+    needs: backend
+    if: >-
+      always() && vars.GCP_WIF_PROVIDER != '' && needs.backend.result != 'failure' &&
+      (github.event_name == 'push' || inputs.componente != 'backend')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Compilar y publicar
+        run: bash infra/gcp/05-desplegar-frontend.sh
+      - name: Verificar conectividad en la nube
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          bash infra/gcp/verificar.sh | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
