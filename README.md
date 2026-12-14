@@ -1,0 +1,73 @@
+# CanchaYa · Reservas de canchas deportivas
+
+Sitio web full-stack para reservar canchas deportivas (fútbol 5, microfútbol, baloncesto, voleibol), desarrollado para la **Actividad de Conocimiento Aplicado (ACA)** de la asignatura **Ingeniería Web** de la CUN.
+
+| | |
+|---|---|
+| **Asignatura** | Ingeniería Web |
+| **Docente** | Pedro Daniel Ospina Arias |
+| **Integrantes** | Camilo ([@VIPER1890](https://github.com/VIPER1890)) · Yesid Puentes ([@yesidpuentes-lang](https://github.com/yesidpuentes-lang)) |
+| **Nube** | Google Cloud Platform (Free Tier) |
+
+## Caso de negocio
+
+Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por WhatsApp o en un cuaderno, lo que genera cruces de horario y poca visibilidad de la disponibilidad. **CanchaYa** permite consultar las canchas disponibles, ver sus horarios y crear, modificar o cancelar reservas en línea.
+
+**¿Por qué este tema?** Es pequeño y fácil de explicar en un video de 5 minutos, pero cubre todo lo que pide la rúbrica: entidades relacionadas con CRUD completo, reglas de negocio con validaciones y errores HTTP reales (por ejemplo, `409` si un horario ya está ocupado) y cuatro vistas naturales para el frontend.
+
+## Alcance funcional
+
+**Entidades (mínimo 2 relacionadas, con CRUD completo):**
+
+- **Cancha**: nombre, deporte, ubicación, precio por hora y estado (activa/inactiva).
+- **Reserva**: cancha (relación 1:N), nombre y teléfono del cliente, fecha, hora de inicio y fin, y estado.
+- *(Opcional)* **Usuario**: para autenticación del administrador.
+
+**Vistas del frontend (mínimo 4):**
+
+1. Inicio / Dashboard: resumen de reservas del día y canchas disponibles.
+2. Catálogo de canchas: listado con filtros por deporte.
+3. Formulario de reserva o cancha: crear y editar, con validaciones en el cliente.
+4. Detalle de cancha: horarios ocupados y reservas asociadas.
+
+## Stack tecnológico (propuesta)
+
+| Capa | Tecnología | Despliegue (GCP Free Tier) |
+|---|---|---|
+| Frontend | React + Vite + Tailwind CSS | Firebase Hosting |
+| Backend | Node.js + Express (API REST) | Cloud Run |
+| Base de datos | MongoDB con Mongoose | MongoDB Atlas M0 (gratuito) alojado en región de Google Cloud |
+| Pruebas | Jest + Supertest, colección Postman | Ejecución local y en CI |
+| Control de versiones | Git + GitHub | Repositorio compartido |
+
+> La propuesta de stack se valida y justifica en la Actividad 1 (`docs/arquitectura.md`). Si el equipo prefiere una base de datos relacional, la alternativa es PostgreSQL en una VM `e2-micro` Always Free de Compute Engine.
+
+## Estructura del repositorio
+
+```
+.
+├── frontend/          # Aplicación React + Tailwind (Actividad 2)
+├── backend/           # API REST Express + persistencia (Actividad 3)
+├── tests/postman/     # Colección de pruebas de endpoints (Actividad 5)
+└── docs/
+    ├── matriz-roles.md    # Matriz de asignación de roles (RACI)
+    ├── arquitectura.md    # Documento de arquitectura (Actividad 1)
+    ├── nube.md            # Propuesta y despliegue en GCP (Actividad 4)
+    ├── pruebas.md         # Matriz de casos de prueba (Actividad 5)
+    ├── diagramas/         # C4 / componentes, MER
+    └── evidencias/        # Capturas de pantalla
+```
+
+## Equipo y roles
+
+Consulta la [matriz de asignación de roles](docs/matriz-roles.md).
+
+## Forma de trabajo
+
+Para que el historial de commits demuestre la participación de ambos integrantes, revisa [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Enlaces del proyecto
+
+- Sitio desplegado: *pendiente*
+- API desplegada: *pendiente*
+- Video de sustentación (YouTube): *pendiente*
