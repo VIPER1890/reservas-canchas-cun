@@ -66,6 +66,8 @@ Consulta la [matriz de asignación de roles](docs/matriz-roles.md).
 
 Para que el historial de commits demuestre la participación de ambos integrantes, revisa [CONTRIBUTING.md](CONTRIBUTING.md).
 
+El repositorio usa una rama por área (`frontend`, `backend`, `qa-cloud`) que se integra en `develop` y, al cerrar cada entrega, en `main`. El detalle está en [CONTRIBUTING.md](CONTRIBUTING.md#ramas-del-repositorio).
+
 ## Enlaces del proyecto
 
 - Sitio desplegado: *pendiente*
