@@ -13,6 +13,27 @@
           "name": "GET Salud del servicio y la base de datos",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Calentamiento: si Cloud Run estaba en reposo, la instancia arranca y tarda unos",
+                  "// segundos en reconectar con MongoDB Atlas (responde 503 \"degradado\").",
+                  "// Se consulta /health hasta que responda 200 (máx. 10 intentos, cada 2 s)",
+                  "// y solo entonces se envía la petición con las aserciones.",
+                  "const url = pm.variables.replaceIn(\"{{baseUrl}}\") + \"/health\";",
+                  "function esperar(intento) {",
+                  "    pm.sendRequest({ url, method: \"GET\" }, (err, res) => {",
+                  "        if (!err && res.code === 200) return console.log(\"API lista tras \" + intento + \" intento(s).\");",
+                  "        if (intento >= 10) return console.warn(\"La API no respondió 200 tras 10 intentos.\");",
+                  "        setTimeout(() => esperar(intento + 1), 2000);",
+                  "    });",
+                  "}",
+                  "esperar(1);"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",

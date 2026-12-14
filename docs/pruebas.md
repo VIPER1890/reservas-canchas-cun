@@ -22,39 +22,39 @@ Esta es la estrategia de QA, la matriz de casos de prueba y la guía para ejecut
 
 ## 2. Matriz de casos de prueba
 
-Estado: ✅ pasó · ⏳ pendiente de ejecutar en producción. La columna **Local / CI** se verificó el 14/12/2026 con MongoDB 7 local. La columna **Producción** se llena con el flujo `qa-produccion.yml` (ver sección 4.1).
+Estado: ✅ pasó. La columna **Local / CI** se verificó el 14/12/2026 con MongoDB 7 local. La columna **Producción** se verificó el 14/12/2026 con el flujo `qa-produccion.yml` ([ejecución 49361849732](https://github.com/VIPER1890/reservas-canchas-cun/actions/runs/49361849732)) contra Cloud Run, MongoDB Atlas y Firebase Hosting.
 
 ### 2.1 Pruebas de API (colección Postman)
 
 | ID | Método y ruta | Caso | Tipo | Resultado esperado | Local / CI | Producción |
 |---|---|---|---|---|:---:|:---:|
-| API-01 | GET `/health` | Salud de la API y la base de datos | Éxito | 200, `estado: ok`, `baseDeDatos: conectada` | ✅ | ⏳ |
-| API-02 | GET `/no-existe` | Ruta inexistente | Error | 404 `RUTA_NO_ENCONTRADA` en JSON | ✅ | ⏳ |
-| API-03 | POST `/auth/login` | Contraseña incorrecta | Error | 401 `CREDENCIALES_INVALIDAS`, sin token | ✅ | ⏳ |
-| API-04 | POST `/auth/login` | Correo mal formado e inyección NoSQL `{"$ne": null}` | Seguridad | 400 `DATOS_INVALIDOS` en `email` y `password` | ✅ | ⏳ |
-| API-05 | POST `/auth/login` | Login del administrador | Éxito | 200, JWT de 3 partes, sin contraseña en la respuesta | ✅ | ⏳ |
-| API-06 | GET `/auth/perfil` | Perfil con token | Éxito | 200, rol `admin` | ✅ | ⏳ |
-| API-07 | GET `/canchas` | Catálogo | Éxito | 200, lista con `_id`, `nombre`, `deporte`, `precioHora` | ✅ | ⏳ |
-| API-08 | POST `/canchas` | Crear sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ⏳ |
-| API-09 | POST `/canchas` | Datos inválidos | Error | 400 con detalle en `nombre`, `deporte`, `ubicacion`, `precioHora` | ✅ | ⏳ |
-| API-10 | POST `/canchas` | Crear cancha de prueba | Éxito | 201, cabecera `Location`, `activa: true` | ✅ | ⏳ |
-| API-11 | POST `/canchas` | Nombre repetido | Error | 409 `DUPLICADO` | ✅ | ⏳ |
-| API-12 | GET `/canchas/:id` | Detalle | Éxito | 200, la cancha creada | ✅ | ⏳ |
-| API-13 | PUT `/canchas/:id` | Actualizar precio | Éxito | 200, `precioHora: 100000` | ✅ | ⏳ |
-| API-14 | GET `/canchas/:id` | Id que no existe | Error | 404 `NO_ENCONTRADO` | ✅ | ⏳ |
-| API-15 | GET `/canchas/123` | Id mal formado | Error | 400 | ✅ | ⏳ |
-| API-16 | POST `/reservas` | Reservar 19:00 a 21:00 | Éxito | 201, `confirmada`, `valorTotal: 200000` | ✅ | ⏳ |
-| API-17 | POST `/reservas` | Horario que se cruza (20:00 a 22:00) | Regla de negocio | 409 `HORARIO_OCUPADO` con el horario que choca | ✅ | ⏳ |
-| API-18 | POST `/reservas` | Fecha pasada | Error | 400 `FECHA_PASADA` | ✅ | ⏳ |
-| API-19 | POST `/reservas` | Teléfono con letras | Error | 400 en `clienteTelefono` | ✅ | ⏳ |
-| API-20 | GET `/canchas/:id/disponibilidad` | Horarios ocupados | Éxito | 200, 19:00 a 21:00 ocupado | ✅ | ⏳ |
-| API-21 | GET `/reservas?cancha&fecha` | Filtro de reservas | Éxito | 200, exactamente la reserva creada | ✅ | ⏳ |
-| API-22 | PUT `/reservas/:id` | Cambiar a 08:00 a 09:30 | Éxito | 200, `valorTotal: 150000` recalculado | ✅ | ⏳ |
-| API-23 | PATCH `/reservas/:id/cancelar` | Cancelar | Éxito | 200, `estado: cancelada` | ✅ | ⏳ |
-| API-24 | DELETE `/reservas/:id` | Eliminar sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ⏳ |
-| API-25 | DELETE `/reservas/:id` | Eliminar como administrador | Éxito | 204 sin cuerpo | ✅ | ⏳ |
-| API-26 | GET `/reservas/:id` | Reserva eliminada | Error | 404 `NO_ENCONTRADO` | ✅ | ⏳ |
-| API-27 | DELETE `/canchas/:id` | Limpieza de la cancha de prueba | Éxito | 204 | ✅ | ⏳ |
+| API-01 | GET `/health` | Salud de la API y la base de datos | Éxito | 200, `estado: ok`, `baseDeDatos: conectada` | ✅ | ✅ |
+| API-02 | GET `/no-existe` | Ruta inexistente | Error | 404 `RUTA_NO_ENCONTRADA` en JSON | ✅ | ✅ |
+| API-03 | POST `/auth/login` | Contraseña incorrecta | Error | 401 `CREDENCIALES_INVALIDAS`, sin token | ✅ | ✅ |
+| API-04 | POST `/auth/login` | Correo mal formado e inyección NoSQL `{"$ne": null}` | Seguridad | 400 `DATOS_INVALIDOS` en `email` y `password` | ✅ | ✅ |
+| API-05 | POST `/auth/login` | Login del administrador | Éxito | 200, JWT de 3 partes, sin contraseña en la respuesta | ✅ | ✅ |
+| API-06 | GET `/auth/perfil` | Perfil con token | Éxito | 200, rol `admin` | ✅ | ✅ |
+| API-07 | GET `/canchas` | Catálogo | Éxito | 200, lista con `_id`, `nombre`, `deporte`, `precioHora` | ✅ | ✅ |
+| API-08 | POST `/canchas` | Crear sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ✅ |
+| API-09 | POST `/canchas` | Datos inválidos | Error | 400 con detalle en `nombre`, `deporte`, `ubicacion`, `precioHora` | ✅ | ✅ |
+| API-10 | POST `/canchas` | Crear cancha de prueba | Éxito | 201, cabecera `Location`, `activa: true` | ✅ | ✅ |
+| API-11 | POST `/canchas` | Nombre repetido | Error | 409 `DUPLICADO` | ✅ | ✅ |
+| API-12 | GET `/canchas/:id` | Detalle | Éxito | 200, la cancha creada | ✅ | ✅ |
+| API-13 | PUT `/canchas/:id` | Actualizar precio | Éxito | 200, `precioHora: 100000` | ✅ | ✅ |
+| API-14 | GET `/canchas/:id` | Id que no existe | Error | 404 `NO_ENCONTRADO` | ✅ | ✅ |
+| API-15 | GET `/canchas/123` | Id mal formado | Error | 400 | ✅ | ✅ |
+| API-16 | POST `/reservas` | Reservar 19:00 a 21:00 | Éxito | 201, `confirmada`, `valorTotal: 200000` | ✅ | ✅ |
+| API-17 | POST `/reservas` | Horario que se cruza (20:00 a 22:00) | Regla de negocio | 409 `HORARIO_OCUPADO` con el horario que choca | ✅ | ✅ |
+| API-18 | POST `/reservas` | Fecha pasada | Error | 400 `FECHA_PASADA` | ✅ | ✅ |
+| API-19 | POST `/reservas` | Teléfono con letras | Error | 400 en `clienteTelefono` | ✅ | ✅ |
+| API-20 | GET `/canchas/:id/disponibilidad` | Horarios ocupados | Éxito | 200, 19:00 a 21:00 ocupado | ✅ | ✅ |
+| API-21 | GET `/reservas?cancha&fecha` | Filtro de reservas | Éxito | 200, exactamente la reserva creada | ✅ | ✅ |
+| API-22 | PUT `/reservas/:id` | Cambiar a 08:00 a 09:30 | Éxito | 200, `valorTotal: 150000` recalculado | ✅ | ✅ |
+| API-23 | PATCH `/reservas/:id/cancelar` | Cancelar | Éxito | 200, `estado: cancelada` | ✅ | ✅ |
+| API-24 | DELETE `/reservas/:id` | Eliminar sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ✅ |
+| API-25 | DELETE `/reservas/:id` | Eliminar como administrador | Éxito | 204 sin cuerpo | ✅ | ✅ |
+| API-26 | GET `/reservas/:id` | Reserva eliminada | Error | 404 `NO_ENCONTRADO` | ✅ | ✅ |
+| API-27 | DELETE `/canchas/:id` | Limpieza de la cancha de prueba | Éxito | 204 | ✅ | ✅ |
 
 Además, todas las peticiones verifican que la respuesta llegue en menos de 10 s (aserción global de la colección).
 
@@ -130,15 +130,15 @@ Cada caso corre en **móvil** (Pixel 7, 412 px), **tableta** (820 px) y **escrit
 
 | ID | Caso | Resultado esperado | Local / CI | Producción |
 |---|---|---|:---:|:---:|
-| E2E-01 | El catálogo consume la API en la nube | GET `/api/canchas` 200 y `Access-Control-Allow-Origin` igual al dominio del sitio; se ven tarjetas | ✅ | ⏳ |
-| E2E-02 | Detalle de cancha | Navega a `/canchas/:id` y carga la disponibilidad (200) | ✅ | ⏳ |
-| E2E-03 | Reservar sin datos | Mensajes por campo, `aria-invalid` y ningún POST a la API | ✅ | ⏳ |
-| E2E-04 | Celular con letras o que no empieza por 3 | Las letras se borran al escribir y aparece el error | ✅ | ⏳ |
-| E2E-05 | Login con datos inválidos | Errores de cliente sin llamar a la API | ✅ | ⏳ |
-| E2E-06 | Ruta inexistente | Página 404 del sitio | ✅ | ⏳ |
-| E2E-07 | Inicio, catálogo y reserva en 3 tamaños | Sin desplazamiento horizontal; menú hamburguesa en móvil y enlaces visibles en tableta y escritorio | ✅ | ⏳ |
+| E2E-01 | El catálogo consume la API en la nube | GET `/api/canchas` 200 y `Access-Control-Allow-Origin` igual al dominio del sitio; se ven tarjetas | ✅ | ✅ |
+| E2E-02 | Detalle de cancha | Navega a `/canchas/:id` y carga la disponibilidad (200) | ✅ | ✅ |
+| E2E-03 | Reservar sin datos | Mensajes por campo, `aria-invalid` y ningún POST a la API | ✅ | ✅ |
+| E2E-04 | Celular con letras o que no empieza por 3 | Las letras se borran al escribir y aparece el error | ✅ | ✅ |
+| E2E-05 | Login con datos inválidos | Errores de cliente sin llamar a la API | ✅ | ✅ |
+| E2E-06 | Ruta inexistente | Página 404 del sitio | ✅ | ✅ |
+| E2E-07 | Inicio, catálogo y reserva en 3 tamaños | Sin desplazamiento horizontal; menú hamburguesa en móvil y enlaces visibles en tableta y escritorio | ✅ | ✅ |
 
-## 3. Resultados de la ejecución local (14/12/2026)
+## 3. Resultados de la ejecución (14/12/2026)
 
 | Suite | Comando | Resultado |
 |---|---|---|
@@ -146,6 +146,8 @@ Cada caso corre en **móvil** (Pixel 7, 412 px), **tableta** (820 px) y **escrit
 | Frontend (Vitest) | `cd frontend && npm test` | 12 de 12 pruebas pasan |
 | API (Newman) | `cd tests && npm run api:local` | 27 peticiones, 91 de 91 aserciones pasan |
 | Interfaz (Playwright) | `cd tests && npm run e2e` con `BASE_URL=http://localhost:5173` | 27 de 27 pasan |
+| API en producción (Newman) | Flujo `qa-produccion.yml` contra Cloud Run | 27 peticiones, 91 de 91 aserciones; respuesta promedio de 97 ms |
+| Interfaz en producción (Playwright) | Flujo `qa-produccion.yml` contra Firebase Hosting | 27 de 27 pasan |
 
 Evidencias: `docs/evidencias/act5-*.png`.
 
@@ -157,7 +159,7 @@ Evidencias: `docs/evidencias/act5-*.png`.
 2. Pestaña **Actions > QA · pruebas contra producción > Run workflow** (rama `develop`).
 3. En unos 3 minutos aparece el resumen con el resultado de Newman y Playwright. Los reportes quedan en el artefacto `reportes-qa-produccion` y en la rama `evidencias-act5`.
 
-La colección crea una cancha y una reserva de prueba y las borra al final, así que la base de datos de producción queda igual. La primera petición puede tardar unos segundos si Cloud Run estaba en reposo (arranque en frío).
+La colección crea una cancha y una reserva de prueba y las borra al final, así que la base de datos de producción queda igual. Si Cloud Run estaba en reposo (arranque en frío), la instancia tarda unos segundos en reconectar con MongoDB Atlas y `/health` responde 503. Por eso la primera petición tiene un script previo que consulta `/health` cada 2 s (hasta 10 intentos) y solo envía la petición con las aserciones cuando la API responde 200.
 
 ### 4.2 Postman con interfaz gráfica
 
