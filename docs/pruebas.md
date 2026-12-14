@@ -159,7 +159,7 @@ Evidencias: `docs/evidencias/act5-*.png`.
 2. Pestaña **Actions > QA · pruebas contra producción > Run workflow** (rama `develop`).
 3. En unos 3 minutos aparece el resumen con el resultado de Newman y Playwright. Los reportes quedan en el artefacto `reportes-qa-produccion` y en la rama `evidencias-act5`.
 
-La colección crea una cancha y una reserva de prueba y las borra al final, así que la base de datos de producción queda igual. La primera petición puede tardar unos segundos si Cloud Run estaba en reposo (arranque en frío).
+La colección crea una cancha y una reserva de prueba y las borra al final, así que la base de datos de producción queda igual. Si Cloud Run estaba en reposo (arranque en frío), la instancia tarda unos segundos en reconectar con MongoDB Atlas y `/health` responde 503. Por eso la primera petición tiene un script previo que consulta `/health` cada 2 s (hasta 10 intentos) y solo envía la petición con las aserciones cuando la API responde 200.
 
 ### 4.2 Postman con interfaz gráfica
 
