@@ -179,7 +179,7 @@ frontend/
 
 | Componente | Servicio GCP / gratuito | Modelo de servicio | Límite gratuito relevante |
 |---|---|---|---|
-| Frontend (SPA) | **Firebase Hosting**, plan Spark | PaaS / hosting estático con CDN | 10 GB de almacenamiento y 360 MB/día de transferencia; SSL incluido. |
+| Frontend (SPA) | **Firebase Hosting** (cuota sin costo) | PaaS / hosting estático con CDN | 10 GB de almacenamiento y 10 GB/mes de transferencia; SSL incluido. |
 | API REST | **Cloud Run** (us-central1), facturación por solicitud | PaaS serverless de contenedores | 2 millones de solicitudes, 180 000 vCPU-s y 360 000 GiB-s al mes. |
 | Imagen de la API | **Artifact Registry** | Registro de contenedores | 0,5 GB de almacenamiento gratuito. |
 | Base de datos | **MongoDB Atlas M0** en región GCP Iowa (us-central1) | DBaaS | 512 MB de datos, 500 conexiones, 100 operaciones/s. |
@@ -189,7 +189,7 @@ Decisiones de red y seguridad:
 - **Misma región** (us-central1) para Cloud Run y el clúster Atlas: menor latencia y es una región incluida en la capa gratuita de Cloud Run.
 - **HTTPS en todo el recorrido:** dominio `*.web.app` de Firebase y `*.run.app` de Cloud Run con certificados administrados por Google; conexión `mongodb+srv` con TLS.
 - **CORS:** la API solo acepta el origen del frontend (`CORS_ORIGIN=https://<proyecto>.web.app`, más `http://localhost:5173` en desarrollo).
-- **Variables de entorno:** `MONGODB_URI`, `JWT_SECRET` y `CORS_ORIGIN` se configuran en el servicio de Cloud Run, nunca en el repositorio.
+- **Variables de entorno:** `CORS_ORIGIN` se configura en el servicio de Cloud Run; `MONGODB_URI` y `JWT_SECRET` se guardan en Secret Manager y Cloud Run los inyecta. Nunca están en el repositorio.
 - **Acceso a Atlas:** usuario de base de datos con permisos solo sobre la base `canchaya` y lista de IP permitidas. Como Cloud Run no tiene IP de salida fija en la capa gratuita, se usa `0.0.0.0/0` protegido por usuario, contraseña fuerte y TLS (se documenta como riesgo aceptado, ver sección 11).
 - **Control de costos:** `min-instances=0` (escala a cero), `max-instances=2` y alerta de presupuesto de facturación en USD 1.
 

@@ -48,11 +48,13 @@ Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por
 .
 ├── frontend/          # Aplicación React + Tailwind (Actividad 2)
 ├── backend/           # API REST Express + persistencia (Actividad 3)
+├── infra/gcp/         # Scripts de despliegue en Google Cloud (Actividad 4)
 ├── tests/postman/     # Colección de pruebas de endpoints (Actividad 5)
 └── docs/
     ├── matriz-roles.md    # Matriz de asignación de roles (RACI)
     ├── arquitectura.md    # Documento de arquitectura (Actividad 1)
     ├── nube.md            # Propuesta y despliegue en GCP (Actividad 4)
+    ├── guia-despliegue-gcp.md  # Guía paso a paso del despliegue
     ├── pruebas.md         # Matriz de casos de prueba (Actividad 5)
     ├── diagramas/         # C4 / componentes, MER
     └── evidencias/        # Capturas de pantalla
@@ -70,6 +72,7 @@ El repositorio usa una rama por área (`frontend`, `backend`, `qa-cloud`) que se
 
 ## Enlaces del proyecto
 
-- Sitio desplegado: *pendiente*
-- API desplegada: *pendiente*
+- Sitio desplegado (Firebase Hosting): *pendiente*
+- API desplegada (Cloud Run): *pendiente* · documentación Swagger en `/api/docs`
+- Cómo se desplegó: [docs/nube.md](docs/nube.md) y [guía paso a paso](docs/guia-despliegue-gcp.md)
 - Video de sustentación (YouTube): *pendiente*
