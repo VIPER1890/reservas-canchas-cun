@@ -36,3 +36,15 @@ numero_proyecto() {
 url_servicio() {
   gcloud run services describe "${SERVICIO}" --region "${REGION}" --format='value(status.url)' 2>/dev/null || true
 }
+
+# Reintenta un comando de gcloud. Una cuenta de servicio recién creada tarda hasta un minuto
+# en ser visible para IAM, y mientras tanto las asignaciones de roles fallan con "does not exist".
+reintentar() {
+  local intento
+  for intento in 1 2 3 4 5 6 7 8; do
+    if "$@" >/dev/null 2>/tmp/canchaya-reintento.err; then return 0; fi
+    if [[ $intento -eq 8 ]]; then cat /tmp/canchaya-reintento.err >&2; return 1; fi
+    echo "  (IAM aún no ve la cuenta de servicio, reintento ${intento}/7 en 15 s...)"
+    sleep 15
+  done
+}

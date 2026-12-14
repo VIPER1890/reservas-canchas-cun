@@ -77,8 +77,8 @@ fi
 
 paso "Permiso de lectura solo para la cuenta de ejecución de la API"
 for s in "${SECRETO_MONGO}" "${SECRETO_JWT}"; do
-  gcloud secrets add-iam-policy-binding "$s" \
-    --member "serviceAccount:${SA_RUNTIME}" --role roles/secretmanager.secretAccessor >/dev/null
+  reintentar gcloud secrets add-iam-policy-binding "$s" \
+    --member "serviceAccount:${SA_RUNTIME}" --role roles/secretmanager.secretAccessor
 done
 verde "Listo."
 amarillo "Siguiente paso: bash infra/gcp/03-desplegar-backend.sh"
