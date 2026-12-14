@@ -20,8 +20,15 @@ docker build --platform linux/amd64 -t "${IMAGEN}:${ETIQUETA}" "${RAIZ_REPO}/bac
 docker push "${IMAGEN}:${ETIQUETA}"
 
 paso "Desplegando el servicio ${SERVICIO} en Cloud Run (${REGION})"
+mostrar_registros() {
+  amarillo "Últimos registros del servicio (busque líneas con 'MongoDB' o 'Error'):"
+  gcloud logging read \
+    "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${SERVICIO}\"" \
+    --project "${PROJECT_ID}" --limit 25 --freshness 30m --format 'value(timestamp,textPayload)' || true
+}
+
 # ^@^ cambia el separador de variables a "@" porque CORS_ORIGIN lleva comas.
-gcloud run deploy "${SERVICIO}" \
+if ! gcloud run deploy "${SERVICIO}" \
   --image "${IMAGEN}:${ETIQUETA}" \
   --region "${REGION}" \
   --platform managed \
@@ -38,7 +45,10 @@ gcloud run deploy "${SERVICIO}" \
   --set-env-vars "^@^NODE_ENV=production@CORS_ORIGIN=${CORS_ORIGIN}@TZ_NEGOCIO=America/Bogota@JWT_EXPIRES_IN=8h" \
   --set-secrets "MONGODB_URI=${SECRETO_MONGO}:latest,JWT_SECRET=${SECRETO_JWT}:latest" \
   --labels app=canchaya,componente=api \
-  --quiet
+  --quiet; then
+  mostrar_registros
+  error "Cloud Run no pudo arrancar el contenedor. Revise los registros de arriba."
+fi
 
 URL="$(url_servicio)"
 paso "Comprobando ${URL}/api/health"
@@ -53,4 +63,6 @@ for intento in 1 2 3 4 5; do
   echo " (intento ${intento}: aún no responde, reintentando en 5 s)"
   sleep 5
 done
-error "La API no respondió 200 en /api/health. Revise los registros: gcloud run services logs read ${SERVICIO} --region ${REGION} --limit 50"
+curl -sS "${URL}/api/health"; echo
+mostrar_registros
+error "La API está publicada pero /api/health no responde 200. Si dice \"desconectada\", la API no llega a Atlas: revise Network Access (0.0.0.0/0), el usuario y la contraseña de la URI (repita 02-secretos.sh) y vuelva a ejecutar este script."
