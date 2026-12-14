@@ -210,26 +210,26 @@ El detalle con capturas a tomar está en la [guía de despliegue](guia-despliegu
 | 14–15 | `GET /` y `GET /canchas` en Firebase | `200` (rewrite de la SPA) |
 | 16 | Build del frontend | Contiene la URL de Cloud Run |
 
-Resultado de la ejecución contra el despliegue real: [`evidencias/act4-verificacion.txt`](evidencias/act4-verificacion.txt) *(se genera con `bash infra/gcp/verificar.sh | tee docs/evidencias/act4-verificacion.txt`)*.
+Resultado de la ejecución contra el despliegue real (14 de diciembre de 2026): **16 correctas, 0 fallidas** ([`evidencias/act4-verificacion.txt`](evidencias/act4-verificacion.txt)). La misma verificación corre al final de cada despliegue de GitHub Actions y queda en el resumen de la ejecución (captura `act4-09-github-actions.png`).
 
 ## 10. Evidencias de aprovisionamiento en consola
 
-Capturas guardadas en [`docs/evidencias/`](evidencias/) (la lista y cómo tomarlas está en la guía, paso 10):
+Capturas tomadas el 14 de diciembre de 2026 y guardadas en [`docs/evidencias/`](evidencias/):
 
 | Archivo | Muestra |
 |---|---|
-| `act4-01-facturacion-presupuesto.png` | Presupuesto de USD 1 con alertas |
-| `act4-02-atlas-cluster.png` | Clúster M0 gratuito en GCP Iowa |
-| `act4-03-atlas-red-usuario.png` | Network Access y usuario `canchaya-app` con `readWrite@canchaya` |
-| `act4-04-secret-manager.png` | Secretos `mongodb-uri` y `jwt-secret` (sin mostrar valores) |
-| `act4-05-cloud-run-servicio.png` | Servicio `canchaya-api` con URL, región y escalado 0–2 |
-| `act4-06-cloud-run-variables.png` | Pestaña de variables y secretos de la revisión |
-| `act4-07-artifact-registry.png` | Imágenes en el repositorio `canchaya` |
-| `act4-08-firebase-hosting.png` | Historial de versiones de Hosting y dominio `web.app` |
-| `act4-09-github-actions.png` | Ejecución exitosa de "Despliegue · Google Cloud" |
-| `act4-10-sitio-en-produccion.png` | El sitio publicado mostrando canchas reales desde la API |
-| `act4-11-swagger-produccion.png` | Swagger UI en la URL de Cloud Run |
-| `act4-12-iam-cuentas-servicio.png` | Cuentas de servicio y federación de identidades |
+| [`act4-01-facturacion-presupuesto.png`](evidencias/act4-01-facturacion-presupuesto.png) | Presupuesto de USD 1 con alertas |
+| [`act4-02-atlas-cluster.png`](evidencias/act4-02-atlas-cluster.png) | Clúster M0 gratuito en GCP Iowa |
+| [`act4-03-atlas-red-usuario.png`](evidencias/act4-03-atlas-red-usuario.png) | Usuario `canchaya-app` con `readWrite@canchaya` (permisos mínimos) |
+| [`act4-04-secret-manager.png`](evidencias/act4-04-secret-manager.png) | Secretos `mongodb-uri` y `jwt-secret` (sin mostrar valores) |
+| [`act4-05-cloud-run-servicio.png`](evidencias/act4-05-cloud-run-servicio.png) | Servicio `canchaya-api` con URL, región y escalado 0–2 |
+| [`act4-06-cloud-run-variables.png`](evidencias/act4-06-cloud-run-variables.png) | Pestaña de variables y secretos de la revisión |
+| [`act4-07-artifact-registry.png`](evidencias/act4-07-artifact-registry.png) | Imágenes en el repositorio `canchaya` |
+| [`act4-08-firebase-hosting.png`](evidencias/act4-08-firebase-hosting.png) | Historial de versiones de Hosting y dominio `web.app` |
+| [`act4-09-github-actions.png`](evidencias/act4-09-github-actions.png) | Ejecución exitosa de "Despliegue · Google Cloud" |
+| [`act4-10-sitio-en-produccion.png`](evidencias/act4-10-sitio-en-produccion.png) | El sitio publicado mostrando canchas reales desde la API |
+| [`act4-11-swagger-produccion.png`](evidencias/act4-11-swagger-produccion.png) | Swagger UI en la URL de Cloud Run |
+| [`act4-12-iam-cuentas-servicio.png`](evidencias/act4-12-iam-cuentas-servicio.png) | Cuentas de servicio y federación de identidades |
 
 ## 11. Riesgos y decisiones
 
