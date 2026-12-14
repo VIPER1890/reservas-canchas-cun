@@ -72,7 +72,7 @@ El repositorio usa una rama por área (`frontend`, `backend`, `qa-cloud`) que se
 
 ## Enlaces del proyecto
 
-- Sitio desplegado (Firebase Hosting): *pendiente*
-- API desplegada (Cloud Run): *pendiente* · documentación Swagger en `/api/docs`
+- Sitio desplegado (Firebase Hosting): <https://canchaya-cun1890.web.app>
+- API desplegada (Cloud Run): <https://canchaya-api-7eani7e7ha-uc.a.run.app/api> · documentación Swagger: <https://canchaya-api-7eani7e7ha-uc.a.run.app/api/docs>
 - Cómo se desplegó: [docs/nube.md](docs/nube.md) y [guía paso a paso](docs/guia-despliegue-gcp.md)
 - Video de sustentación (YouTube): *pendiente*

@@ -57,15 +57,15 @@ crear_sa "${SA_DESPLIEGUE}" "GitHub Actions (despliegue)" "Publica imágenes, de
 
 # Permisos de la cuenta de despliegue (a nivel de proyecto).
 for rol in roles/run.admin roles/firebasehosting.admin roles/firebase.viewer roles/serviceusage.serviceUsageConsumer; do
-  gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
-    --member "serviceAccount:${SA_DESPLIEGUE}" --role "${rol}" --condition=None >/dev/null
+  reintentar gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+    --member "serviceAccount:${SA_DESPLIEGUE}" --role "${rol}" --condition=None
 done
 # Solo puede escribir en el repositorio de imágenes de CanchaYa.
-gcloud artifacts repositories add-iam-policy-binding "${REPOSITORIO_IMAGENES}" --location "${REGION}" \
-  --member "serviceAccount:${SA_DESPLIEGUE}" --role roles/artifactregistry.writer >/dev/null
+reintentar gcloud artifacts repositories add-iam-policy-binding "${REPOSITORIO_IMAGENES}" --location "${REGION}" \
+  --member "serviceAccount:${SA_DESPLIEGUE}" --role roles/artifactregistry.writer
 # Puede desplegar servicios que corren con la cuenta de ejecución (y solo con esa).
-gcloud iam service-accounts add-iam-policy-binding "${SA_RUNTIME}" \
-  --member "serviceAccount:${SA_DESPLIEGUE}" --role roles/iam.serviceAccountUser >/dev/null
+reintentar gcloud iam service-accounts add-iam-policy-binding "${SA_RUNTIME}" \
+  --member "serviceAccount:${SA_DESPLIEGUE}" --role roles/iam.serviceAccountUser
 verde "Cuentas y permisos listos."
 
 paso "Federación de identidades para GitHub Actions (sin llaves)"
@@ -83,18 +83,10 @@ if ! gcloud iam workload-identity-pools providers describe "${PROVEEDOR_WIF}" \
     --attribute-condition "assertion.repository_id == '${REPO_GITHUB_ID}'"
 fi
 # Solo los flujos de este repositorio pueden actuar como la cuenta de despliegue.
-gcloud iam service-accounts add-iam-policy-binding "${SA_DESPLIEGUE}" \
+reintentar gcloud iam service-accounts add-iam-policy-binding "${SA_DESPLIEGUE}" \
   --role roles/iam.workloadIdentityUser \
-  --member "principalSet://iam.googleapis.com/projects/${NUMERO}/locations/global/workloadIdentityPools/${POOL_WIF}/attribute.repository_id/${REPO_GITHUB_ID}" >/dev/null
-PROVEEDOR="projects/${NUMERO}/locations/global/workloadIdentityPools/${POOL_WIF}/providers/${PROVEEDOR_WIF}"
+  --member "principalSet://iam.googleapis.com/projects/${NUMERO}/locations/global/workloadIdentityPools/${POOL_WIF}/attribute.repository_id/${REPO_GITHUB_ID}"
 verde "Federación lista."
 
-paso "Listo. Cree estas VARIABLES (no secretos) en GitHub:"
-echo "    Repositorio > Settings > Secrets and variables > Actions > pestaña Variables > New repository variable"
-echo
-printf '    %-18s %s\n' GCP_PROJECT_ID "${PROJECT_ID}"
-printf '    %-18s %s\n' GCP_REGION "${REGION}"
-printf '    %-18s %s\n' GCP_WIF_PROVIDER "${PROVEEDOR}"
-printf '    %-18s %s\n' GCP_DEPLOYER_SA "${SA_DESPLIEGUE}"
-echo
+bash "${DIR_GCP}/mostrar-variables.sh"
 amarillo "Siguiente paso: bash infra/gcp/02-secretos.sh"

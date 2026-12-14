@@ -120,7 +120,7 @@ Cloud Shell es una terminal en el navegador que ya trae `gcloud`, `docker`, `git
    ```bash
    bash infra/gcp/01-preparar-proyecto.sh
    ```
-   Tarda de 2 a 4 minutos. Activa las API, crea Artifact Registry, las cuentas de servicio con permisos mínimos y la federación con GitHub. Al final imprime **cuatro variables** (`GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`). Cópialas a tu documento de notas: no son secretas y las usarás en el paso 9.
+   Tarda de 2 a 4 minutos. Activa las API, crea Artifact Registry, las cuentas de servicio con permisos mínimos y la federación con GitHub. Al final imprime **cuatro variables** (`GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`). Cópialas a tu documento de notas: no son secretas y las usarás en el paso 9. Si no las ves, ejecútalo así para mostrarlas de nuevo: `bash infra/gcp/mostrar-variables.sh`.
 
 > Si cierras Cloud Shell, al volver ejecuta de nuevo `cd reservas-canchas-cun && export PROJECT_ID=TU_PROYECTO && nvm use 22` antes de seguir.
 

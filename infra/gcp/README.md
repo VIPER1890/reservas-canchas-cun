@@ -11,6 +11,7 @@ Scripts para desplegar CanchaYa en la capa gratuita de Google Cloud (Actividad 4
 | `04-sembrar-datos.sh` | Datos iniciales en Atlas (solo la primera vez). |
 | `05-desplegar-frontend.sh` | Build de React con la URL de la API → Firebase Hosting. |
 | `verificar.sh` | 16 comprobaciones de conectividad, CORS y seguridad. |
+| `mostrar-variables.sh` | Vuelve a mostrar las 4 variables de GitHub Actions (por si se perdió la salida del paso 1). |
 
 ```bash
 export PROJECT_ID=su-proyecto
