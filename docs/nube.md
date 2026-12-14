@@ -25,10 +25,12 @@ Se desplegaron **los tres componentes** de CanchaYa en servicios gratuitos que c
 
 | Componente | Servicio | Modelo | URL pública |
 |---|---|---|---|
-| Frontend (React SPA) | Firebase Hosting | PaaS / hosting estático con CDN | `https://<PROYECTO>.web.app` *(completar tras el despliegue)* |
-| Backend (API REST) | Cloud Run, región `us-central1` | PaaS serverless de contenedores | `https://canchaya-api-<hash>-uc.a.run.app/api` *(completar)* |
-| Documentación de la API | Swagger UI servido por la misma API | — | `https://canchaya-api-<hash>-uc.a.run.app/api/docs` *(completar)* |
+| Frontend (React SPA) | Firebase Hosting | PaaS / hosting estático con CDN | <https://canchaya-cun1890.web.app> |
+| Backend (API REST) | Cloud Run, región `us-central1` | PaaS serverless de contenedores | <https://canchaya-api-7eani7e7ha-uc.a.run.app/api> |
+| Documentación de la API | Swagger UI servido por la misma API | — | <https://canchaya-api-7eani7e7ha-uc.a.run.app/api/docs> |
 | Base de datos | MongoDB Atlas, clúster gratuito (M0) en GCP Iowa (`us-central1`) | DBaaS | Privada (solo por `mongodb+srv` con usuario y contraseña) |
+
+Proyecto de Google Cloud: `canchaya-cun1890` (región `us-central1`).
 
 Todo el código de infraestructura está en el repositorio: scripts en [`infra/gcp/`](../infra/gcp/) y flujo de despliegue continuo en [`.github/workflows/deploy-gcp.yml`](../.github/workflows/deploy-gcp.yml). La guía con cada clic y comando está en [guia-despliegue-gcp.md](guia-despliegue-gcp.md).
 
