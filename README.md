@@ -30,7 +30,7 @@ Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por
 3. Formulario de reserva o cancha: crear y editar, con validaciones en el cliente.
 4. Detalle de cancha: horarios ocupados y reservas asociadas.
 
-## Stack tecnológico (propuesta)
+## Stack tecnológico
 
 | Capa | Tecnología | Despliegue (GCP Free Tier) |
 |---|---|---|
@@ -40,7 +40,7 @@ Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por
 | Pruebas | Jest + Supertest, colección Postman | Ejecución local y en CI |
 | Control de versiones | Git + GitHub | Repositorio compartido |
 
-> La propuesta de stack se valida y justifica en la Actividad 1 (`docs/arquitectura.md`). Si el equipo prefiere una base de datos relacional, la alternativa es PostgreSQL en una VM `e2-micro` Always Free de Compute Engine.
+> La justificación del stack, los diagramas C4 y el MER están en el [documento de arquitectura](docs/arquitectura.md).
 
 ## Estructura del repositorio
 
