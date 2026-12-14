@@ -1,6 +1,6 @@
 # Serie de pruebas de validación (Actividad 5)
 
-**Proyecto:** CanchaYa · **Responsable (A):** Yesid Puentes · **Apoyo:** Camilo
+**Proyecto:** CanchaYa · **Equipo:** Camilo y Yesid Puentes
 
 Esta es la estrategia de QA, la matriz de casos de prueba y la guía para ejecutar cada suite. Todo lo descrito está en el repositorio y corre solo en GitHub Actions.
 
@@ -18,9 +18,11 @@ Esta es la estrategia de QA, la matriz de casos de prueba y la guía para ejecut
 
 **Integración continua:** `.github/workflows/backend.yml` corre Jest en cada cambio del backend y `.github/workflows/qa.yml` corre Vitest, Newman y Playwright en cada PR. Los reportes HTML y las capturas quedan como artefacto `reportes-qa` en la ejecución de GitHub Actions.
 
+**Producción:** `.github/workflows/qa-produccion.yml` corre la misma colección Postman (Newman) contra Cloud Run y las pruebas de Playwright contra Firebase Hosting, desde la pestaña Actions. Publica los reportes como artefacto y en la rama `evidencias-act5`.
+
 ## 2. Matriz de casos de prueba
 
-Estado: ✅ pasó · ⏳ pendiente de ejecutar en producción. La columna **Local / CI** se verificó el 14/12/2026 con MongoDB 7 local. La columna **Producción** se llena al correr la colección contra Cloud Run (ver sección 4).
+Estado: ✅ pasó · ⏳ pendiente de ejecutar en producción. La columna **Local / CI** se verificó el 14/12/2026 con MongoDB 7 local. La columna **Producción** se llena con el flujo `qa-produccion.yml` (ver sección 4.1).
 
 ### 2.1 Pruebas de API (colección Postman)
 
@@ -149,18 +151,24 @@ Evidencias: `docs/evidencias/act5-*.png`.
 
 ## 4. Cómo ejecutar las pruebas
 
-### 4.1 Postman (con interfaz gráfica, recomendado para las capturas)
+### 4.1 Contra producción desde GitHub Actions (recomendado)
+
+1. Una sola vez: en GitHub, **Settings > Secrets and variables > Actions > New repository secret**, nombre `CANCHAYA_ADMIN_PASSWORD` y como valor la contraseña del administrador. GitHub la guarda cifrada y la oculta en los registros.
+2. Pestaña **Actions > QA · pruebas contra producción > Run workflow** (rama `develop`).
+3. En unos 3 minutos aparece el resumen con el resultado de Newman y Playwright. Los reportes quedan en el artefacto `reportes-qa-produccion` y en la rama `evidencias-act5`.
+
+La colección crea una cancha y una reserva de prueba y las borra al final, así que la base de datos de producción queda igual. La primera petición puede tardar unos segundos si Cloud Run estaba en reposo (arranque en frío).
+
+### 4.2 Postman con interfaz gráfica
 
 1. Abre Postman y usa **Import** para cargar estos tres archivos de `tests/postman/`:
    `CanchaYa.postman_collection.json`, `CanchaYa-produccion.postman_environment.json` y `CanchaYa-local.postman_environment.json`.
 2. Arriba a la derecha elige el entorno **CanchaYa · produccion**.
 3. Abre ese entorno y escribe la contraseña del administrador en `adminPassword`, en la columna **Current value** (así queda solo en tu equipo y no se sincroniza ni se sube a Git).
 4. Clic derecho en la colección > **Run collection** > **Run CanchaYa API…**. Deja el orden como está: las peticiones comparten el token y los ids.
-5. Al terminar deben aparecer 27 peticiones y todas las pruebas en verde. La colección crea una cancha y una reserva de prueba y las borra al final, así que la base de datos de producción queda igual.
+5. Al terminar deben aparecer 27 peticiones y todas las pruebas en verde.
 
-> La primera petición puede tardar unos segundos si Cloud Run estaba en reposo (arranque en frío). Si falla solo por tiempo, ejecuta de nuevo.
-
-### 4.2 Newman (línea de comandos, genera reporte HTML)
+### 4.3 Newman (línea de comandos, genera reporte HTML)
 
 ```bash
 cd tests
@@ -173,7 +181,7 @@ $env:ADMIN_PASSWORD='la-contraseña'; npm run api:produccion
 
 El reporte queda en `tests/reportes/newman-produccion-<fecha>.html` (no incluye la contraseña ni el token). Para la API local usa `npm run api:local` con el backend corriendo en el puerto 8080.
 
-### 4.3 Playwright (interfaz)
+### 4.4 Playwright (interfaz)
 
 ```bash
 cd tests
@@ -185,7 +193,7 @@ npm run e2e:reporte    # abre el reporte HTML
 
 Las capturas de cada pantalla quedan en `tests/reportes/capturas/`. Para probar en local: `BASE_URL=http://localhost:5173 npm run e2e` (PowerShell: `$env:BASE_URL='http://localhost:5173'; npm run e2e`).
 
-### 4.4 Unitarias e integración
+### 4.5 Unitarias e integración
 
 ```bash
 cd backend && npm test     # necesita Docker o internet para MongoDB en memoria, o MONGODB_URI_TEST
@@ -194,14 +202,14 @@ cd frontend && npm test
 
 ## 5. Evidencias para el informe (sección 6)
 
-| Archivo en `docs/evidencias/` | Qué muestra | Quién |
-|---|---|---|
-| `act5-01-jest-backend.png` | 44 pruebas de Jest en verde | Generada |
-| `act5-02-vitest-frontend.png` | 12 pruebas de Vitest en verde | Generada |
-| `act5-03-newman-local.png` | Resumen de Newman: 27 peticiones, 91 aserciones | Generada |
-| `act5-04-playwright-local.png` | Reporte de Playwright: 27 casos en 3 pantallas | Generada |
-| `act5-05-postman-runner-produccion.png` | Collection Runner de Postman contra Cloud Run, todo en verde | Yesid |
-| `act5-06-postman-error-409.png` | Una petición de error abierta (p. ej. API-17, 409 `HORARIO_OCUPADO`) con su pestaña Test Results | Yesid |
-| `act5-07-newman-produccion.png` | Reporte HTML de Newman contra producción | Yesid |
-| `act5-08-playwright-produccion.png` | Reporte de Playwright contra el sitio en producción | Yesid |
-| `act5-09-github-actions-qa.png` | Ejecución verde del flujo "QA · pruebas de validación" | Yesid |
+| Archivo en `docs/evidencias/` | Qué muestra |
+|---|---|
+| `act5-01-jest-backend.png` | 44 pruebas de Jest en verde |
+| `act5-02-vitest-frontend.png` | 12 pruebas de Vitest en verde |
+| `act5-03-newman-local.png` | Resumen de Newman en local: 27 peticiones, 91 aserciones |
+| `act5-04-playwright-local.png` | Reporte de Playwright en local: 27 casos en 3 pantallas |
+| `act5-05-newman-produccion.png` | Newman contra Cloud Run (flujo `qa-produccion.yml`) |
+| `act5-06-playwright-produccion.png` | Playwright contra el sitio en Firebase Hosting |
+| `act5-07-responsivo-produccion.png` | Inicio, catálogo y reserva en móvil, tableta y escritorio (capturas de Playwright en producción) |
+| `act5-08-postman-runner.png` | Collection Runner de Postman contra producción, todo en verde |
+| `act5-09-github-actions-qa.png` | Ejecuciones verdes de los flujos de QA en GitHub Actions |

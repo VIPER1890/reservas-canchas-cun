@@ -1,0 +1,100 @@
+name: QA · pruebas contra producción
+
+# Corre la colección Postman (Newman) y las pruebas de interfaz (Playwright)
+# contra el despliegue real en Google Cloud (Cloud Run + Firebase Hosting).
+#
+# Requisito (una sola vez): secreto del repositorio CANCHAYA_ADMIN_PASSWORD
+# (Settings > Secrets and variables > Actions > New repository secret).
+# Se ejecuta a mano: pestaña Actions > "QA · pruebas contra producción" > Run workflow.
+#
+# Los resultados quedan como artefacto y además se publican en la rama
+# `evidencias-act5` para copiarlos a docs/evidencias.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # para publicar la rama evidencias-act5
+
+env:
+  API_URL: https://canchaya-api-7eani7e7ha-uc.a.run.app/api
+  SITIO_URL: https://canchaya-cun1890.web.app
+
+jobs:
+  produccion:
+    name: Newman + Playwright → producción
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar herramientas de QA
+        id: herramientas
+        working-directory: tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          mkdir -p reportes
+
+      - name: Colección Postman (Newman) contra Cloud Run
+        id: newman
+        working-directory: tests
+        env:
+          ADMIN_PASSWORD: ${{ secrets.CANCHAYA_ADMIN_PASSWORD }}
+          BASE_URL: ${{ env.API_URL }}
+        run: |
+          if [ -z "$ADMIN_PASSWORD" ]; then
+            echo "::error::Falta el secreto CANCHAYA_ADMIN_PASSWORD en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          npm run api:produccion 2>&1 | tee reportes/newman-produccion.txt
+
+      - name: Interfaz (Playwright) contra Firebase Hosting
+        id: e2e
+        if: always() && steps.herramientas.outcome == 'success'
+        working-directory: tests
+        env:
+          BASE_URL: ${{ env.SITIO_URL }}
+        run: npm run e2e 2>&1 | tee reportes/playwright-produccion.txt
+
+      - name: Resumen
+        if: always()
+        working-directory: tests
+        run: |
+          {
+            echo "## QA contra producción"
+            echo "- API: $API_URL"
+            echo "- Sitio: $SITIO_URL"
+            echo "- Newman: ${{ steps.newman.outcome }}"
+            echo "- Playwright: ${{ steps.e2e.outcome }}"
+            echo
+            echo '```'
+            tail -n 25 reportes/newman-produccion.txt 2>/dev/null || true
+            tail -n 3 reportes/playwright-produccion.txt 2>/dev/null || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY" > reportes/resumen.md
+
+      - name: Guardar reportes (artefacto)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-qa-produccion
+          path: |
+            tests/reportes/
+            tests/test-results/
+          retention-days: 30
+
+      - name: Publicar evidencias en la rama evidencias-act5
+        if: always() && steps.herramientas.outcome == 'success'
+        run: |
+          mkdir -p /tmp/evidencias
+          cp -r tests/reportes/. /tmp/evidencias/
+          [ -d tests/test-results ] && cp -r tests/test-results /tmp/evidencias/ || true
+          cd /tmp/evidencias
+          git init -q -b evidencias-act5
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Evidencias QA en producción · run ${{ github.run_id }}"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidencias-act5

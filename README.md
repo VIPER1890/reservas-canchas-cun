@@ -56,6 +56,7 @@ Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por
     ├── nube.md            # Propuesta y despliegue en GCP (Actividad 4)
     ├── guia-despliegue-gcp.md  # Guía paso a paso del despliegue
     ├── pruebas.md         # Matriz de casos de prueba (Actividad 5)
+    ├── mejoras-pendientes.md  # Pulido pendiente antes de la entrega
     ├── diagramas/         # C4 / componentes, MER
     └── evidencias/        # Capturas de pantalla
 ```
