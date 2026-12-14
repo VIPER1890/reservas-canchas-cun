@@ -37,7 +37,7 @@ Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por
 | Frontend | React + Vite + Tailwind CSS | Firebase Hosting |
 | Backend | Node.js + Express (API REST) | Cloud Run |
 | Base de datos | MongoDB con Mongoose | MongoDB Atlas M0 (gratuito) alojado en región de Google Cloud |
-| Pruebas | Jest + Supertest, colección Postman | Ejecución local y en CI |
+| Pruebas | Jest + Supertest, Vitest, Postman/Newman, Playwright | Ejecución local y en CI |
 | Control de versiones | Git + GitHub | Repositorio compartido |
 
 > La justificación del stack, los diagramas C4 y el MER están en el [documento de arquitectura](docs/arquitectura.md).
@@ -49,13 +49,14 @@ Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por
 ├── frontend/          # Aplicación React + Tailwind (Actividad 2)
 ├── backend/           # API REST Express + persistencia (Actividad 3)
 ├── infra/gcp/         # Scripts de despliegue en Google Cloud (Actividad 4)
-├── tests/postman/     # Colección de pruebas de endpoints (Actividad 5)
+├── tests/             # QA (Actividad 5): colección Postman, Newman y pruebas de interfaz con Playwright
 └── docs/
     ├── matriz-roles.md    # Matriz de asignación de roles (RACI)
     ├── arquitectura.md    # Documento de arquitectura (Actividad 1)
     ├── nube.md            # Propuesta y despliegue en GCP (Actividad 4)
     ├── guia-despliegue-gcp.md  # Guía paso a paso del despliegue
     ├── pruebas.md         # Matriz de casos de prueba (Actividad 5)
+    ├── mejoras-pendientes.md  # Pulido pendiente antes de la entrega
     ├── diagramas/         # C4 / componentes, MER
     └── evidencias/        # Capturas de pantalla
 ```

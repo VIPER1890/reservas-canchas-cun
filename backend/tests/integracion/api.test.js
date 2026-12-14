@@ -1,7 +1,7 @@
 const request = require('supertest');
-const crearApp = require('../src/app');
-const Usuario = require('../src/models/Usuario');
-const { conectarBdPruebas, limpiarBd, cerrarBdPruebas, enDias } = require('./helpers');
+const crearApp = require('../../src/app');
+const Usuario = require('../../src/models/Usuario');
+const { conectarBdPruebas, limpiarBd, cerrarBdPruebas, enDias } = require('../helpers');
 
 const app = crearApp();
 const ADMIN = { email: 'admin@test.co', password: 'ClaveSegura123' };
