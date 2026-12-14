@@ -112,7 +112,7 @@ export default function DetalleCancha() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="titulo-disponibilidad" className="text-lg font-semibold text-slate-900">Disponibilidad</h2>
-            <p className="text-sm capitalize text-slate-500">{fechaLarga(fecha)}</p>
+            <p className="text-sm text-slate-500">{fechaLarga(fecha)}</p>
           </div>
           <div>
             <label htmlFor="fecha-detalle" className="etiqueta">Fecha</label>

@@ -55,7 +55,7 @@ export default function Inicio() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="titulo-resumen" className="text-xl font-bold text-slate-900">Resumen del día</h2>
-            <p className="text-sm capitalize text-slate-500">{fechaLarga(hoy)}</p>
+            <p className="text-sm text-slate-500">{fechaLarga(hoy)}</p>
           </div>
           <button type="button" onClick={recargar} className="btn-secundario">
             Actualizar

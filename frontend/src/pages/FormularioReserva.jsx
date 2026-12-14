@@ -138,7 +138,7 @@ export default function FormularioReserva() {
         <div className="tarjeta space-y-2 p-6 text-sm">
           {idReserva && <p><span className="text-slate-500">Código:</span> <span className="font-mono font-semibold">{idReserva}</span></p>}
           <p><span className="text-slate-500">Cancha:</span> {cancha?.nombre}</p>
-          <p className="capitalize"><span className="normal-case text-slate-500">Fecha:</span> {fechaLarga(resultado.fecha)}</p>
+          <p><span className="text-slate-500">Fecha:</span> {fechaLarga(resultado.fecha)}</p>
           <p><span className="text-slate-500">Horario:</span> {resultado.horaInicio} – {resultado.horaFin}</p>
           <p><span className="text-slate-500">A nombre de:</span> {resultado.clienteNombre}</p>
           <p className="pt-2 text-lg font-bold">Total: {pesos(resultado.valorTotal ?? total)}</p>

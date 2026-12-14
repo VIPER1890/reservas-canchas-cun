@@ -27,12 +27,13 @@ export function fechaLarga(fecha) {
   const iso = soloFecha(fecha);
   if (!iso) return '';
   const [a, m, d] = iso.split('-').map(Number);
-  return new Date(a, m - 1, d).toLocaleDateString('es-CO', {
+  const texto = new Date(a, m - 1, d).toLocaleDateString('es-CO', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 /** "HH:mm" → minutos desde la medianoche. */
