@@ -1,0 +1,33 @@
+flowchart LR
+    user["Navegador<br/>(móvil, tableta, escritorio)"]
+    gh["GitHub<br/>VIPER1890/reservas-canchas-cun"]
+
+    subgraph gcp["Google Cloud Platform · proyecto canchaya (Free Tier)"]
+        direction TB
+        subgraph fb["Firebase Hosting (plan Spark)"]
+            static["Build estático de React<br/>HTML · JS · CSS en CDN global<br/>SSL automático"]
+        end
+        subgraph run["Cloud Run · us-central1"]
+            svc["Servicio canchaya-api<br/>Contenedor Node.js + Express<br/>min-instances = 0 · max-instances = 2<br/>512 MiB · 1 vCPU"]
+        end
+        ar["Artifact Registry<br/>imagen Docker de la API"]
+        sm["Variables de entorno /<br/>Secret Manager<br/>MONGODB_URI · JWT_SECRET · CORS_ORIGIN"]
+    end
+
+    subgraph atlas["MongoDB Atlas (en infraestructura GCP)"]
+        m0[("Clúster M0 gratuito<br/>región GCP Iowa (us-central1)<br/>512 MB · TLS · usuario de BD")]
+    end
+
+    user -- "HTTPS<br/>canchaya.web.app" --> static
+    user -- "HTTPS + CORS<br/>*.run.app/api" --> svc
+    gh -- "firebase deploy" --> static
+    gh -- "gcloud run deploy --source" --> ar
+    ar --> svc
+    sm -. "inyecta" .-> svc
+    svc -- "mongodb+srv (TLS 27017)<br/>IP allowlist" --> m0
+
+    classDef nube fill:#e8f0fe,stroke:#4285f4,color:#000
+    classDef ext fill:#f1f3f4,stroke:#5f6368,color:#000
+    class static,svc,ar,sm nube
+    class user,gh ext
+    style m0 fill:#e6f4ea,stroke:#00684a,color:#000

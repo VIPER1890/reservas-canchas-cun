@@ -1,0 +1,42 @@
+erDiagram
+    CANCHA ||--o{ RESERVA : "tiene"
+    USUARIO ||--o{ CANCHA : "administra"
+
+    CANCHA {
+        ObjectId _id PK
+        string nombre "único, 3-60 caracteres"
+        string deporte "futbol5 | microfutbol | baloncesto | voleibol"
+        string ubicacion "dirección o sede"
+        number precioHora "COP, mayor a 0"
+        string horaApertura "HH:mm, ej. 06:00"
+        string horaCierre "HH:mm, ej. 22:00"
+        string imagenUrl "opcional"
+        boolean activa "por defecto true"
+        ObjectId creadaPor FK "ref Usuario"
+        date createdAt
+        date updatedAt
+    }
+
+    RESERVA {
+        ObjectId _id PK
+        ObjectId cancha FK "ref Cancha, obligatorio"
+        string clienteNombre "3-80 caracteres"
+        string clienteTelefono "10 dígitos"
+        string clienteEmail "opcional, formato email"
+        date fecha "solo día, no en el pasado"
+        string horaInicio "HH:mm, en punto"
+        string horaFin "HH:mm, mayor a horaInicio"
+        number valorTotal "precioHora x horas"
+        string estado "confirmada | cancelada"
+        date createdAt
+        date updatedAt
+    }
+
+    USUARIO {
+        ObjectId _id PK
+        string nombre
+        string email "único"
+        string passwordHash "bcrypt"
+        string rol "admin"
+        date createdAt
+    }
