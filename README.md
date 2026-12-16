@@ -19,18 +19,36 @@ El propósito es centralizar la información y ofrecer una forma más organizada
 
 ## Alcance funcional
 
-**Entidades (mínimo 2 relacionadas, con CRUD completo):**
 
-- **Cancha**: nombre, deporte, ubicación, precio por hora y estado (activa/inactiva).
-- **Reserva**: cancha (relación 1:N), nombre y teléfono del cliente, fecha, hora de inicio y fin, y estado.
-- *(Opcional)* **Usuario**: para autenticación del administrador.
+CanchaYa contará con funcionalidades para administrar las canchas deportivas y gestionar las reservas realizadas por los clientes. El sistema permitirá consultar la información de cada cancha, registrar nuevas reservas y mantener actualizados los datos correspondientes.
 
-**Vistas del frontend (mínimo 4):**
+Entidades principales
 
-1. Inicio / Dashboard: resumen de reservas del día y canchas disponibles.
-2. Catálogo de canchas: listado con filtros por deporte.
-3. Formulario de reserva o cancha: crear y editar, con validaciones en el cliente.
-4. Detalle de cancha: horarios ocupados y reservas asociadas.
+El sistema manejará las siguientes entidades:
+
+Cancha: almacenará información como el nombre, tipo de deporte, ubicación, precio por hora y estado de disponibilidad (activa o inactiva).
+
+Reserva: permitirá registrar las solicitudes de los clientes, incluyendo la cancha seleccionada, nombre y teléfono del cliente, fecha, hora de inicio, hora de finalización y estado de la reserva.
+
+Usuario (opcional): permitirá gestionar el acceso de los administradores encargados de mantener la información del sistema.
+
+Las entidades Cancha y Reserva estarán relacionadas, ya que una cancha podrá tener varias reservas, mientras que cada reserva corresponderá a una cancha.
+
+Vistas principales del sitio web
+
+La aplicación contará con las siguientes vistas:
+
+Inicio o Dashboard: mostrará un resumen de la actividad del sistema, incluyendo las reservas del día y las canchas registradas.
+
+Catálogo de canchas: permitirá consultar las canchas disponibles y filtrar los resultados según el deporte.
+
+Formulario de registro y edición: permitirá crear y modificar la información de las canchas y las reservas, incluyendo las validaciones necesarias.
+
+Detalle de cancha: presentará la información de cada cancha, sus horarios y las reservas asociadas.
+
+Reglas generales de funcionamiento
+
+El sistema deberá validar que las reservas correspondan a canchas activas, que los horarios sean válidos y que no existan otras reservas para la misma cancha en el mismo intervalo de tiempo. También permitirá modificar o cancelar las reservas registradas.
 
 ## Stack tecnológico
 
