@@ -9,6 +9,17 @@ import { canchasApi, reservasApi } from '../services/api';
 import { fechaLarga, hoyISO, idDe, infoDeporte, pesos } from '../utils/formato';
 import { useApi } from '../utils/useApi';
 
+
+const imagenesDeporte = {
+  futbol: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=900&auto=format&fit=crop&q=85',
+  futbol5: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=900&auto=format&fit=crop&q=85',
+  baloncesto: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=900&auto=format&fit=crop&q=85',
+  voleibol: 'https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?w=900&auto=format&fit=crop&q=85',
+  tenis: 'https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=900&auto=format&fit=crop&q=85',
+  padel: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=900&auto=format&fit=crop&q=85',
+};
+
+
 export default function DetalleCancha() {
   const { id } = useParams();
   const navegar = useNavigate();
@@ -68,6 +79,7 @@ export default function DetalleCancha() {
 
   const c = cancha.datos;
   const deporte = infoDeporte(c.deporte);
+  const imagen = imagenesDeporte[c.deporte] || imagenesDeporte.futbol;
   const listaReservas = [...(reservas.datos ?? [])].sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
 
   return (
@@ -77,9 +89,18 @@ export default function DetalleCancha() {
       </nav>
 
       <section className="tarjeta overflow-hidden md:flex">
-        <div className="flex h-40 items-center justify-center bg-gradient-to-br from-emerald-600 to-teal-500 text-7xl md:h-auto md:w-64" aria-hidden="true">
-          {deporte.icono}
+        <div className="relative h-56 overflow-hidden bg-slate-100 md:h-auto md:min-h-[320px] md:w-2/5">
+          <img
+          src={imagen}
+          alt={`Instalaciones deportivas para ${deporte.etiqueta}`}
+          className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 to-transparent" />
+          <span className="absolute bottom-4 left-4 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-slate-800 shadow">
+          {deporte.icono} {deporte.etiqueta}
+          </span>
         </div>
+
         <div className="flex-1 space-y-3 p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{c.nombre}</h1>
