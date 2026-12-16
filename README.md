@@ -11,9 +11,11 @@ Sitio web full-stack para reservar canchas deportivas (fútbol 5, microfútbol, 
 
 ## Caso de negocio
 
-Muchas canchas de barrio y de conjuntos residenciales gestionan sus reservas por WhatsApp o en un cuaderno, lo que genera cruces de horario y poca visibilidad de la disponibilidad. **CanchaYa** permite consultar las canchas disponibles, ver sus horarios y crear, modificar o cancelar reservas en línea.
+En muchos establecimientos deportivos, la administración de las canchas y sus reservas se realiza mediante llamadas, mensajes de WhatsApp o registros manuales. Esta forma de organización puede generar dificultades para controlar los horarios, consultar la disponibilidad de los espacios y llevar un seguimiento de las reservas.
 
-**¿Por qué este tema?** Es pequeño y fácil de explicar en un video de 5 minutos, pero cubre todo lo que pide la rúbrica: entidades relacionadas con CRUD completo, reglas de negocio con validaciones y errores HTTP reales (por ejemplo, `409` si un horario ya está ocupado) y cuatro vistas naturales para el frontend.
+A partir de esta situación, se plantea el desarrollo de CanchaYa, una plataforma web orientada a facilitar la gestión de canchas deportivas y sus reservas. El sistema permitirá a los usuarios consultar los espacios disponibles, conocer sus características y realizar reservas en línea. Asimismo, contará con herramientas para que los administradores puedan gestionar las canchas y supervisar las reservas registradas.
+
+El propósito es centralizar la información y ofrecer una forma más organizada de administrar y consultar las reservas deportivas.
 
 ## Alcance funcional
 
