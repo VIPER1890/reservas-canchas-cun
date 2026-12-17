@@ -13,7 +13,6 @@ import {
   hoyISO,
   idDe,
   infoDeporte,
-  pesos,
 } from '../utils/formato';
 import { useApi } from '../utils/useApi';
 
@@ -57,10 +56,7 @@ export default function Inicio() {
     0,
   );
 
-  const ingresos = confirmadas.reduce(
-    (total, r) => total + (Number(r.valorTotal) || 0),
-    0,
-  );
+ 
 
   const nombreCancha = (r) =>
     r.cancha?.nombre ??
@@ -284,10 +280,10 @@ export default function Inicio() {
                 icono="⏱️"
               />
               <Indicador
-                titulo="Ingresos estimados"
-                valor={pesos(ingresos)}
-                detalle="Reservas de hoy"
-                icono="💰"
+                titulo="Canchas inactivas"
+                valor={canchas.length - activas.length}
+                detalle="No disponibles para reservar"
+                icono="🔒"
               />
             </div>
 
