@@ -4,7 +4,7 @@
 #
 # Uso:
 #   bash infra/gcp/04-sembrar-datos.sh            # agrega lo que falte, no borra nada
-#   bash infra/gcp/04-sembrar-datos.sh --reset    # vacía las colecciones y vuelve a cargar
+# El borrado (--reset) solo se permite en una base de datos local.
 source "$(dirname "$0")/_comun.sh"
 
 validar_proyecto
@@ -21,9 +21,10 @@ paso "Instalando dependencias del backend"
 (cd "${RAIZ_REPO}/backend" && npm ci --omit=dev --no-audit --no-fund >/dev/null)
 
 paso "Cargando datos semilla en Atlas"
+SEED_REMOTO=true \
 MONGODB_URI="$(gcloud secrets versions access latest --secret "${SECRETO_MONGO}")" \
 JWT_SECRET="no-se-usa-en-la-semilla" \
 ADMIN_EMAIL="${ADMIN_EMAIL}" ADMIN_PASSWORD="${ADMIN_PASSWORD}" \
-  node "${RAIZ_REPO}/backend/database/seed.js" "$@"
+  node "${RAIZ_REPO}/backend/database/seed.js"
 unset ADMIN_PASSWORD
 verde "Datos cargados. Inicie sesión en el sitio con ${ADMIN_EMAIL} y la contraseña que acaba de escribir."

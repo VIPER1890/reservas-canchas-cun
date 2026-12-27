@@ -27,6 +27,8 @@ mostrar_registros() {
     --project "${PROJECT_ID}" --limit 25 --freshness 30m --format 'value(timestamp,textPayload)' || true
 }
 
+# OTP_MODO_DEMO=true: no hay proveedor de SMS, así que el código de verificación se muestra en pantalla.
+# Sin él ningún cliente podría reservar en el sitio publicado. Al conectar un SMS real, use OTP_MODO_DEMO=false.
 # ^@^ cambia el separador de variables a "@" porque CORS_ORIGIN lleva comas.
 if ! gcloud run deploy "${SERVICIO}" \
   --image "${IMAGEN}:${ETIQUETA}" \
@@ -42,7 +44,7 @@ if ! gcloud run deploy "${SERVICIO}" \
   --concurrency 80 \
   --timeout 60 \
   --cpu-throttling \
-  --set-env-vars "^@^NODE_ENV=production@CORS_ORIGIN=${CORS_ORIGIN}@TZ_NEGOCIO=America/Bogota@JWT_EXPIRES_IN=8h" \
+  --set-env-vars "^@^NODE_ENV=production@CORS_ORIGIN=${CORS_ORIGIN}@TZ_NEGOCIO=America/Bogota@JWT_EXPIRES_IN=8h@OTP_MODO_DEMO=${OTP_MODO_DEMO:-true}" \
   --set-secrets "MONGODB_URI=${SECRETO_MONGO}:latest,JWT_SECRET=${SECRETO_JWT}:latest" \
   --labels app=canchaya,componente=api \
   --quiet; then

@@ -13,6 +13,11 @@ const config = {
   otpMaxIntentos: Number(process.env.OTP_MAX_INTENTOS) || 5,
   otpEsperaSegundos: Number(process.env.OTP_ESPERA_SEGUNDOS) || 60,
   otpMaxSolicitudesHora: Number(process.env.OTP_MAX_SOLICITUDES_HORA) || 5,
+  // No hay proveedor de SMS (proyecto académico): en modo demostración el código se
+  // devuelve en la respuesta. En producción está apagado salvo que se active a propósito.
+  otpModoDemo: process.env.OTP_MODO_DEMO
+    ? process.env.OTP_MODO_DEMO === 'true'
+    : entorno !== 'production',
   jwtClienteExpiraEn: process.env.JWT_CLIENTE_EXPIRA_EN || '30m',
   // Lista de orígenes permitidos separados por coma. Ej: https://canchaya.web.app,http://localhost:5173
   corsOrigenes: (process.env.CORS_ORIGIN || 'http://localhost:5173')

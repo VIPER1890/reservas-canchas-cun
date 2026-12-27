@@ -3,7 +3,7 @@
  * en los próximos días. Útil para desarrollo, la demo del video y las pruebas Postman.
  *
  * Uso:  npm run seed             (agrega lo que falte, no borra nada)
- *       npm run seed -- --reset  (vacía las colecciones y vuelve a cargar)
+ *       npm run seed -- --reset  (vacía las colecciones y vuelve a cargar; solo en local)
  *
  * Variables: MONGODB_URI, ADMIN_EMAIL, ADMIN_PASSWORD (ver .env.example).
  */
@@ -73,14 +73,17 @@ async function main() {
   if (config.entorno === "production") {
     throw new Error("El script seed.js no puede ejecutarse en producción.");
   }
-  if (
-    !config.mongodbUri.includes("127.0.0.1") &&
-    !config.mongodbUri.includes("localhost")
-  ) {
-    throw new Error("seed.js solo puede ejecutarse contra MongoDB local.");
+  const reset = process.argv.includes("--reset");
+  const esLocal = ["127.0.0.1", "localhost"].some((host) =>
+    config.mongodbUri.includes(host)
+  );
+  // La carga inicial en Atlas (infra/gcp/04-sembrar-datos.sh) exige SEED_REMOTO=true y nunca borra datos.
+  if (!esLocal && (process.env.SEED_REMOTO !== "true" || reset)) {
+    throw new Error(
+      "seed.js solo se ejecuta contra MongoDB local. Para la carga inicial en una base remota use SEED_REMOTO=true, sin --reset."
+    );
   }
   await conectar(config.mongodbUri);
-  const reset = process.argv.includes("--reset");
   if (reset) {
     await Promise.all([
       Reserva.deleteMany({}),
