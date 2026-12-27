@@ -30,7 +30,11 @@ Cancha: almacenará información como el nombre, tipo de deporte, ubicación, pr
 
 Reserva: permitirá registrar las solicitudes de los clientes, incluyendo la cancha seleccionada, nombre y teléfono del cliente, fecha, hora de inicio, hora de finalización y estado de la reserva.
 
-Usuario (opcional): permitirá gestionar el acceso de los administradores encargados de mantener la información del sistema.
+Usuario: gestiona el acceso de los administradores encargados de mantener la información del sistema.
+
+Inasistencia: registra que un cliente no llegó a su reserva. Con 2 inasistencias en 12 meses su celular queda bloqueado 7 días.
+
+Código OTP: guarda, cifrado y por poco tiempo, el código de 6 dígitos con el que el cliente verifica su celular.
 
 Las entidades Cancha y Reserva estarán relacionadas, ya que una cancha podrá tener varias reservas, mientras que cada reserva corresponderá a una cancha.
 
@@ -46,9 +50,15 @@ Formulario de registro y edición: permitirá crear y modificar la información 
 
 Detalle de cancha: presentará la información de cada cancha, sus horarios y las reservas asociadas.
 
+Mis reservas: el cliente que verificó su celular consulta, modifica o cancela sus propias reservas.
+
+Historial de reservas: el administrador revisa todas las reservas registradas.
+
 Reglas generales de funcionamiento
 
-El sistema deberá validar que las reservas correspondan a canchas activas, que los horarios sean válidos y que no existan otras reservas para la misma cancha en el mismo intervalo de tiempo. También permitirá modificar o cancelar las reservas registradas.
+El sistema deberá validar que las reservas correspondan a canchas activas, que los horarios sean válidos y que no existan otras reservas para la misma cancha en el mismo intervalo de tiempo. También permitirá modificar o cancelar las reservas registradas. Cada celular puede tener máximo 2 reservas futuras confirmadas.
+
+La verificación del celular es una simulación: no hay envío real de SMS y el código se muestra en pantalla.
 
 ## Stack tecnológico
 
