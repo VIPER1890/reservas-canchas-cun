@@ -185,7 +185,7 @@ El aprovisionamiento está automatizado en scripts idempotentes (se pueden ejecu
 | 3 | `infra/gcp/03-desplegar-backend.sh` | Construye la imagen, la sube a Artifact Registry, despliega Cloud Run y prueba `/api/health`. |
 | 4 | `infra/gcp/04-sembrar-datos.sh` | Carga el administrador, 5 canchas y reservas de ejemplo en Atlas. |
 | 5 | `infra/gcp/05-desplegar-frontend.sh` | Compila React con la URL de la API y publica en Firebase Hosting. |
-| ✓ | `infra/gcp/verificar.sh` | 16 comprobaciones de conectividad, seguridad y CORS (sección 9). |
+| ✓ | `infra/gcp/verificar.sh` | 17 comprobaciones de conectividad, seguridad y CORS (sección 9). |
 
 **Despliegue continuo.** El flujo [`deploy-gcp.yml`](../.github/workflows/deploy-gcp.yml) se ejecuta al unir cambios en `main` (o a mano desde la pestaña *Actions*). Se autentica con OIDC, reutiliza los scripts 3 y 5 y termina con `verificar.sh`, cuyo resultado queda en el resumen de la ejecución. Así el código que se entrega (`main`) es siempre el que está desplegado.
 

@@ -22,7 +22,7 @@ Esta es la estrategia de QA, la matriz de casos de prueba y la guía para ejecut
 
 ## 2. Matriz de casos de prueba
 
-Estado: ✅ pasó. La columna **Local / CI** se verificó el 27/12/2026 con MongoDB 7 local, ya con el rediseño y la verificación del celular. La columna **Producción** corresponde a la versión publicada el 14/12/2026, anterior a esos cambios; ⏳ marca los casos nuevos o cambiados que faltan por correr cuando se publique la versión nueva. Se verificó el 14/12/2026 con el flujo `qa-produccion.yml` ([ejecución 49361849732](https://github.com/VIPER1890/reservas-canchas-cun/actions/runs/49361849732)) contra Cloud Run, MongoDB Atlas y Firebase Hosting.
+Estado: ✅ pasó. La columna **Local / CI** se verificó el 27/12/2026 con MongoDB 7 local, ya con el rediseño y la verificación del celular. La columna **Producción** se verificó el 27/12/2026, después de publicar esa versión, con el flujo `qa-produccion.yml` ([ejecución 52192936338](https://github.com/VIPER1890/reservas-canchas-cun/actions/runs/52192936338)) contra Cloud Run, MongoDB Atlas y Firebase Hosting.
 
 ### 2.1 Pruebas de API (colección Postman)
 
@@ -43,25 +43,25 @@ Estado: ✅ pasó. La columna **Local / CI** se verificó el 27/12/2026 con Mong
 | API-13 | PUT `/canchas/:id` | Actualizar precio | Éxito | 200, `precioHora: 100000` | ✅ | ✅ |
 | API-14 | GET `/canchas/:id` | Id que no existe | Error | 404 `NO_ENCONTRADO` | ✅ | ✅ |
 | API-15 | GET `/canchas/123` | Id mal formado | Error | 400 | ✅ | ✅ |
-| API-16 | POST `/auth/cliente/solicitar-codigo` | Celular inválido | Error | 400 `DATOS_INVALIDOS` | ✅ | ⏳ |
-| API-17 | POST `/auth/cliente/solicitar-codigo` | Pedir el código de verificación | Éxito | 200, `codigoDemo` de 6 dígitos | ✅ | ⏳ |
-| API-18 | POST `/auth/cliente/verificar-codigo` | Código incorrecto | Seguridad | 401 `NO_AUTENTICADO`, sin token | ✅ | ⏳ |
-| API-19 | POST `/auth/cliente/verificar-codigo` | Código correcto | Éxito | 200, JWT de cliente | ✅ | ⏳ |
-| API-20 | POST `/reservas` | Reservar sin verificar el celular | Seguridad | 401 `NO_AUTENTICADO` | ✅ | ⏳ |
-| API-21 | POST `/reservas` | Reservar 19:00 a 21:00 | Éxito | 201, `confirmada`, `valorTotal: 200000` | ✅ | ⏳ |
-| API-22 | POST `/reservas` | Horario que se cruza (20:00 a 22:00) | Regla de negocio | 409 `HORARIO_OCUPADO` con el horario que choca | ✅ | ⏳ |
-| API-23 | POST `/reservas` | Fecha pasada | Error | 400 `FECHA_PASADA` | ✅ | ⏳ |
-| API-24 | POST `/reservas` | Teléfono con letras | Error | 400 en `clienteTelefono` | ✅ | ⏳ |
-| API-25 | GET `/canchas/:id/disponibilidad` | Horarios ocupados | Éxito | 200, 19:00 a 21:00 ocupado | ✅ | ⏳ |
-| API-26 | GET `/reservas?cancha&fecha` | Filtro de reservas | Éxito | 200, exactamente la reserva creada | ✅ | ⏳ |
-| API-27 | PUT `/reservas/:id` | Cambiar a 08:00 a 09:30 | Éxito | 200, `valorTotal: 150000` recalculado | ✅ | ⏳ |
-| API-28 | PATCH `/reservas/:id/inasistencia` | Inasistencia de una reserva que no ha terminado | Regla de negocio | 409 `RESERVA_NO_FINALIZADA` | ✅ | ⏳ |
-| API-29 | PATCH `/reservas/:id/cancelar` | Cancelar | Éxito | 200, `estado: cancelada` | ✅ | ⏳ |
-| API-30 | DELETE `/reservas/:id` | Eliminar sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ⏳ |
-| API-31 | DELETE `/reservas/:id` | Eliminar con token de cliente | Seguridad | 403 `PROHIBIDO` | ✅ | ⏳ |
-| API-32 | DELETE `/reservas/:id` | Eliminar como administrador | Éxito | 204 sin cuerpo | ✅ | ⏳ |
-| API-33 | GET `/reservas/:id` | La reserva eliminada queda en el historial | Éxito | 200, `estado: cancelada` | ✅ | ⏳ |
-| API-34 | DELETE `/canchas/:id` | Retirar la cancha de prueba | Éxito | 204 | ✅ | ⏳ |
+| API-16 | POST `/auth/cliente/solicitar-codigo` | Celular inválido | Error | 400 `DATOS_INVALIDOS` | ✅ | ✅ |
+| API-17 | POST `/auth/cliente/solicitar-codigo` | Pedir el código de verificación | Éxito | 200, `codigoDemo` de 6 dígitos | ✅ | ✅ |
+| API-18 | POST `/auth/cliente/verificar-codigo` | Código incorrecto | Seguridad | 401 `NO_AUTENTICADO`, sin token | ✅ | ✅ |
+| API-19 | POST `/auth/cliente/verificar-codigo` | Código correcto | Éxito | 200, JWT de cliente | ✅ | ✅ |
+| API-20 | POST `/reservas` | Reservar sin verificar el celular | Seguridad | 401 `NO_AUTENTICADO` | ✅ | ✅ |
+| API-21 | POST `/reservas` | Reservar 19:00 a 21:00 | Éxito | 201, `confirmada`, `valorTotal: 200000` | ✅ | ✅ |
+| API-22 | POST `/reservas` | Horario que se cruza (20:00 a 22:00) | Regla de negocio | 409 `HORARIO_OCUPADO` con el horario que choca | ✅ | ✅ |
+| API-23 | POST `/reservas` | Fecha pasada | Error | 400 `FECHA_PASADA` | ✅ | ✅ |
+| API-24 | POST `/reservas` | Teléfono con letras | Error | 400 en `clienteTelefono` | ✅ | ✅ |
+| API-25 | GET `/canchas/:id/disponibilidad` | Horarios ocupados | Éxito | 200, 19:00 a 21:00 ocupado | ✅ | ✅ |
+| API-26 | GET `/reservas?cancha&fecha` | Filtro de reservas | Éxito | 200, exactamente la reserva creada | ✅ | ✅ |
+| API-27 | PUT `/reservas/:id` | Cambiar a 08:00 a 09:30 | Éxito | 200, `valorTotal: 150000` recalculado | ✅ | ✅ |
+| API-28 | PATCH `/reservas/:id/inasistencia` | Inasistencia de una reserva que no ha terminado | Regla de negocio | 409 `RESERVA_NO_FINALIZADA` | ✅ | ✅ |
+| API-29 | PATCH `/reservas/:id/cancelar` | Cancelar | Éxito | 200, `estado: cancelada` | ✅ | ✅ |
+| API-30 | DELETE `/reservas/:id` | Eliminar sin token | Error | 401 `NO_AUTENTICADO` | ✅ | ✅ |
+| API-31 | DELETE `/reservas/:id` | Eliminar con token de cliente | Seguridad | 403 `PROHIBIDO` | ✅ | ✅ |
+| API-32 | DELETE `/reservas/:id` | Eliminar como administrador | Éxito | 204 sin cuerpo | ✅ | ✅ |
+| API-33 | GET `/reservas/:id` | La reserva eliminada queda en el historial | Éxito | 200, `estado: cancelada` | ✅ | ✅ |
+| API-34 | DELETE `/canchas/:id` | Retirar la cancha de prueba | Éxito | 204 | ✅ | ✅ |
 
 Además, todas las peticiones verifican que la respuesta llegue en menos de 10 s (aserción global de la colección).
 
@@ -145,14 +145,14 @@ Cada caso corre en **móvil** (Pixel 7, 412 px), **tableta** (820 px) y **escrit
 |---|---|---|:---:|:---:|
 | E2E-01 | El catálogo consume la API en la nube | GET `/api/canchas` 200 y `Access-Control-Allow-Origin` igual al dominio del sitio; se ven tarjetas | ✅ | ✅ |
 | E2E-02 | Detalle de cancha | Navega a `/canchas/:id` y carga la disponibilidad (200) | ✅ | ✅ |
-| E2E-03 | Reservar sin datos con el celular verificado | Mensajes por campo, `aria-invalid` y ninguna reserva enviada | ✅ | ⏳ |
-| E2E-04 | Celular con letras o que no empieza por 3 | Las letras se borran, aparece el error, no se pide código y el botón de confirmar sigue deshabilitado | ✅ | ⏳ |
+| E2E-03 | Reservar sin datos con el celular verificado | Mensajes por campo, `aria-invalid` y ninguna reserva enviada | ✅ | ✅ |
+| E2E-04 | Celular con letras o que no empieza por 3 | Las letras se borran, aparece el error, no se pide código y el botón de confirmar sigue deshabilitado | ✅ | ✅ |
 | E2E-05 | Login con datos inválidos | Errores de cliente sin llamar a la API | ✅ | ✅ |
 | E2E-06 | Ruta inexistente | Página 404 del sitio | ✅ | ✅ |
 | E2E-07 | Inicio, catálogo y reserva en 3 tamaños | Sin desplazamiento horizontal; menú hamburguesa en móvil y enlaces visibles en tableta y escritorio | ✅ | ✅ |
-| E2E-08 | Verificar el celular y abrir Mis reservas | Sesión de cliente activa, GET `/api/reservas` 200 y sin reservas ajenas | ✅ | ⏳ |
+| E2E-08 | Verificar el celular y abrir Mis reservas | Sesión de cliente activa, GET `/api/reservas` 200 y sin reservas ajenas | ✅ | ✅ |
 
-## 3. Resultados de la ejecución (local 27/12/2026, producción 14/12/2026)
+## 3. Resultados de la ejecución (27/12/2026)
 
 | Suite | Comando | Resultado |
 |---|---|---|
@@ -160,8 +160,8 @@ Cada caso corre en **móvil** (Pixel 7, 412 px), **tableta** (820 px) y **escrit
 | Frontend (Vitest) | `cd frontend && npm test` | 12 de 12 pruebas pasan |
 | API (Newman) | `cd tests && npm run api:local` | 34 peticiones, 113 de 113 aserciones pasan |
 | Interfaz (Playwright) | `cd tests && npm run e2e` con `BASE_URL=http://localhost:5173` | 30 de 30 pasan |
-| API en producción (Newman) | Flujo `qa-produccion.yml` contra Cloud Run (versión del 14/12) | 27 peticiones, 91 de 91 aserciones; respuesta promedio de 97 ms |
-| Interfaz en producción (Playwright) | Flujo `qa-produccion.yml` contra Firebase Hosting (versión del 14/12) | 27 de 27 pasan |
+| API en producción (Newman) | Flujo `qa-produccion.yml` contra Cloud Run | 34 peticiones, 113 de 113 aserciones; respuesta promedio de 102 ms |
+| Interfaz en producción (Playwright) | Flujo `qa-produccion.yml` contra Firebase Hosting | 30 de 30 pasan |
 
 Evidencias: `docs/evidencias/act5-*.png`.
 
@@ -218,7 +218,7 @@ cd frontend && npm test
 
 ## 5. Evidencias para el informe (sección 6)
 
-Las capturas `act5-*` son del 14/12/2026, antes del rediseño.
+Las capturas `act5-01` a `act5-09` son del 14/12/2026, antes del rediseño. Las demás son del 27/12/2026.
 
 | Archivo en `docs/evidencias/` | Qué muestra |
 |---|---|
@@ -231,3 +231,6 @@ Las capturas `act5-*` son del 14/12/2026, antes del rediseño.
 | `act5-07-responsivo-produccion.png` | Inicio, catálogo y reserva en móvil, tableta y escritorio (capturas de Playwright en producción) |
 | `act5-08-postman-runner.png` | Collection Runner de Postman contra producción, todo en verde |
 | `act5-09-github-actions-qa.png` | Ejecuciones verdes de los flujos de QA en GitHub Actions |
+| `act5-10-newman-produccion-rediseno.png` | Newman contra Cloud Run: 34 peticiones (más una consulta previa de calentamiento) y 113 aserciones |
+| `act5-11-playwright-produccion-rediseno.png` | Playwright contra Firebase Hosting: 30 de 30 |
+| `act5-12-sitio-rediseno.png` | Catálogo publicado con el rediseño |
