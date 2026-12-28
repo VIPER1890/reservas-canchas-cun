@@ -47,8 +47,10 @@ comprobar "Cabecera Strict-Transport-Security (helmet)" test -n "$(cabecera stri
 comprobar "Cabecera X-Content-Type-Options: nosniff" test "$(cabecera x-content-type-options "${API}/api/health")" = nosniff
 comprobar "No expone X-Powered-By" test -z "$(cabecera x-powered-by "${API}/api/health")"
 comprobar "Ruta inexistente responde 404" test "$(codigo "${API}/api/no-existe")" = 404
-comprobar "POST /api/reservas con datos inválidos responde 400" \
-  test "$(codigo -X POST -H 'Content-Type: application/json' -d '{}' "${API}/api/reservas")" = 400
+comprobar "Pedir código con un celular inválido responde 400" \
+  test "$(codigo -X POST -H 'Content-Type: application/json' -d '{}' "${API}/api/auth/cliente/solicitar-codigo")" = 400
+comprobar "POST /api/reservas sin token responde 401" \
+  test "$(codigo -X POST -H 'Content-Type: application/json' -d '{}' "${API}/api/reservas")" = 401
 comprobar "POST /api/canchas sin token responde 401" \
   test "$(codigo -X POST -H 'Content-Type: application/json' -d '{}' "${API}/api/canchas")" = 401
 
