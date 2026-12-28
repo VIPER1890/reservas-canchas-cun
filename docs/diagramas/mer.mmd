@@ -1,16 +1,20 @@
 erDiagram
-    CANCHA ||--o{ RESERVA : "tiene"
     USUARIO ||--o{ CANCHA : "administra"
+    CANCHA ||--o{ RESERVA : "tiene"
+    RESERVA ||--o| INASISTENCIA : "puede registrar"
+    USUARIO ||--o{ INASISTENCIA : "registra"
+    CODIGO_OTP ||..o{ RESERVA : "verifica el celular de"
 
     CANCHA {
         ObjectId _id PK
-        string nombre "único, 3-60 caracteres"
-        string deporte "futbol5 | microfutbol | baloncesto | voleibol"
+        string nombre "único, 3-80 caracteres"
+        string deporte "futbol5 | futbol8 | microfutbol | baloncesto | voleibol | tenis"
         string ubicacion "dirección o sede"
-        number precioHora "COP, mayor a 0"
-        string horaApertura "HH:mm, ej. 06:00"
-        string horaCierre "HH:mm, ej. 22:00"
+        string descripcion "opcional"
         string imagenUrl "opcional"
+        number precioHora "COP"
+        string horaApertura "HH:mm"
+        string horaCierre "HH:mm"
         boolean activa "por defecto true"
         ObjectId creadaPor FK "ref Usuario"
         date createdAt
@@ -21,13 +25,13 @@ erDiagram
         ObjectId _id PK
         ObjectId cancha FK "ref Cancha, obligatorio"
         string clienteNombre "3-80 caracteres"
-        string clienteTelefono "10 dígitos"
-        string clienteEmail "opcional, formato email"
-        date fecha "solo día, no en el pasado"
-        string horaInicio "HH:mm, en punto"
+        string clienteTelefono "7-10 dígitos"
+        string fecha "AAAA-MM-DD"
+        string horaInicio "HH:mm"
         string horaFin "HH:mm, mayor a horaInicio"
         number valorTotal "precioHora x horas"
         string estado "confirmada | cancelada"
+        string notas "opcional"
         date createdAt
         date updatedAt
     }
@@ -36,7 +40,28 @@ erDiagram
         ObjectId _id PK
         string nombre
         string email "único"
-        string passwordHash "bcrypt"
+        string password "cifrada con bcrypt"
         string rol "admin"
         date createdAt
+        date updatedAt
+    }
+
+    INASISTENCIA {
+        ObjectId _id PK
+        ObjectId reserva FK "ref Reserva, única"
+        string telefono "7-10 dígitos"
+        ObjectId registradaPor FK "ref Usuario"
+        date createdAt
+        date updatedAt
+    }
+
+    CODIGO_OTP {
+        ObjectId _id PK
+        string telefono "único, 7-10 dígitos"
+        string codigoHash "cifrado con bcrypt"
+        date expiraEn "5 minutos"
+        number intentos "máximo 5"
+        boolean verificado
+        date[] solicitudes "máximo 5 por hora"
+        date eliminarEn "índice TTL"
     }

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "49d759d7-7a06-5ada-8d94-e6659c8253e0",
     "name": "CanchaYa API · Pruebas de validación (Actividad 5)",
-    "description": "Colección de pruebas de la API REST de CanchaYa (ACA Ingeniería Web y Cloud · CUN).\n\n- Cubre GET, POST, PUT, PATCH y DELETE, con casos exitosos y de error (datos inválidos, recursos inexistentes, sin token, conflictos de horario e inyección NoSQL).\n- Cada petición tiene aserciones automáticas en la pestaña Tests.\n- Ejecútela completa y en orden con el Collection Runner o con Newman: las peticiones comparten variables (token, canchaId, reservaId).\n- Crea una cancha y una reserva de prueba y las borra al final, así que se puede correr contra producción.\n\nVariables del entorno: baseUrl (termina en /api), adminEmail, adminPassword (secreta, no se sube a Git).",
+    "description": "Colección de pruebas de la API REST de CanchaYa (ACA Ingeniería Web y Cloud · CUN).\n\n- Cubre GET, POST, PUT, PATCH y DELETE, con casos exitosos y de error (datos inválidos, recursos inexistentes, sin token, conflictos de horario e inyección NoSQL).\n- Cada petición tiene aserciones automáticas en la pestaña Tests.\n- Ejecútela completa y en orden con el Collection Runner o con Newman: las peticiones comparten variables (token, tokenCliente, canchaId, reservaId).\n- Crea una cancha y una reserva de prueba y las retira al final (la cancha queda inactiva y la reserva cancelada, porque el sistema conserva el historial), así que se puede correr contra producción. La API debe tener OTP_MODO_DEMO=true para verificar el celular de prueba.\n\nVariables del entorno: baseUrl (termina en /api), adminEmail, adminPassword (secreta, no se sube a Git).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -435,7 +435,7 @@
             "description": "Caso de error: crear canchas exige un administrador autenticado.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"{{nombreCancha}}\",\n  \"deporte\": \"futbol5\",\n  \"ubicacion\": \"Cra. 7 # 32-16, Bogotá (prueba automatizada)\",\n  \"descripcion\": \"Creada por la colección Postman de QA. Se elimina al final.\",\n  \"precioHora\": 80000,\n  \"horaApertura\": \"06:00\",\n  \"horaCierre\": \"22:00\"\n}",
+              "raw": "{\n  \"nombre\": \"{{nombreCancha}}\",\n  \"deporte\": \"futbol5\",\n  \"ubicacion\": \"Cra. 7 # 32-16, Bogotá (prueba automatizada)\",\n  \"descripcion\": \"Creada por la colección Postman de QA. Se desactiva al final.\",\n  \"precioHora\": 80000,\n  \"horaApertura\": \"06:00\",\n  \"horaCierre\": \"22:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -554,7 +554,7 @@
             "description": "Crea una cancha de prueba y guarda su id en {{canchaId}}.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"{{nombreCancha}}\",\n  \"deporte\": \"futbol5\",\n  \"ubicacion\": \"Cra. 7 # 32-16, Bogotá (prueba automatizada)\",\n  \"descripcion\": \"Creada por la colección Postman de QA. Se elimina al final.\",\n  \"precioHora\": 80000,\n  \"horaApertura\": \"06:00\",\n  \"horaCierre\": \"22:00\"\n}",
+              "raw": "{\n  \"nombre\": \"{{nombreCancha}}\",\n  \"deporte\": \"futbol5\",\n  \"ubicacion\": \"Cra. 7 # 32-16, Bogotá (prueba automatizada)\",\n  \"descripcion\": \"Creada por la colección Postman de QA. Se desactiva al final.\",\n  \"precioHora\": 80000,\n  \"horaApertura\": \"06:00\",\n  \"horaCierre\": \"22:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -611,7 +611,7 @@
             "description": "Caso de error: el nombre de la cancha es único.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"{{nombreCancha}}\",\n  \"deporte\": \"futbol5\",\n  \"ubicacion\": \"Cra. 7 # 32-16, Bogotá (prueba automatizada)\",\n  \"descripcion\": \"Creada por la colección Postman de QA. Se elimina al final.\",\n  \"precioHora\": 80000,\n  \"horaApertura\": \"06:00\",\n  \"horaCierre\": \"22:00\"\n}",
+              "raw": "{\n  \"nombre\": \"{{nombreCancha}}\",\n  \"deporte\": \"futbol5\",\n  \"ubicacion\": \"Cra. 7 # 32-16, Bogotá (prueba automatizada)\",\n  \"descripcion\": \"Creada por la colección Postman de QA. Se desactiva al final.\",\n  \"precioHora\": 80000,\n  \"horaApertura\": \"06:00\",\n  \"horaCierre\": \"22:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -791,8 +791,294 @@
       ]
     },
     {
-      "name": "4. Reservas y limpieza",
+      "name": "4. Verificación del cliente (OTP)",
       "item": [
+        {
+          "name": "POST Solicitar código con teléfono inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error en formato uniforme { error: { codigo, mensaje, detalles } }\", () => {",
+                  "    const e = pm.response.json().error;",
+                  "    pm.expect(e).to.be.an(\"object\");",
+                  "    pm.expect(e.mensaje).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(e.detalles).to.be.an(\"array\");",
+                  "    pm.expect(e.codigo).to.eql(\"DATOS_INVALIDOS\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/cliente/solicitar-codigo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "cliente",
+                "solicitar-codigo"
+              ]
+            },
+            "description": "El celular debe tener entre 7 y 10 dígitos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Solicitar código de verificación (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Celular aleatorio: así la colección no choca con el límite de solicitudes por hora.",
+                  "pm.collectionVariables.set(\"telefonoCliente\", \"300\" + String(Math.floor(Math.random() * 1e7)).padStart(7, \"0\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve el código de demostración de 6 dígitos (OTP_MODO_DEMO=true)\", () => pm.expect(b.codigoDemo).to.match(/^\\d{6}$/));",
+                  "pm.collectionVariables.set(\"codigoOtp\", b.codigoDemo);",
+                  "// Un código que con seguridad es distinto al correcto.",
+                  "pm.collectionVariables.set(\"codigoErrado\", b.codigoDemo === \"100000\" ? \"100001\" : \"100000\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/cliente/solicitar-codigo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "cliente",
+                "solicitar-codigo"
+              ]
+            },
+            "description": "Genera el código OTP de un celular de prueba aleatorio. La API lo devuelve en codigoDemo porque corre con OTP_MODO_DEMO=true (no hay SMS real).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"{{telefonoCliente}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Verificar con código incorrecto (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error en formato uniforme { error: { codigo, mensaje, detalles } }\", () => {",
+                  "    const e = pm.response.json().error;",
+                  "    pm.expect(e).to.be.an(\"object\");",
+                  "    pm.expect(e.mensaje).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(e.detalles).to.be.an(\"array\");",
+                  "    pm.expect(e.codigo).to.eql(\"NO_AUTENTICADO\");",
+                  "});",
+                  "pm.test(\"No entrega token\", () => pm.expect(pm.response.json()).to.not.have.property(\"token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/cliente/verificar-codigo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "cliente",
+                "verificar-codigo"
+              ]
+            },
+            "description": "Un código equivocado no entrega token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"{{telefonoCliente}}\",\n  \"codigo\": \"{{codigoErrado}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Verificar código (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Entrega un JWT de cliente\", () => {",
+                  "    pm.expect(b.token.split(\".\")).to.have.lengthOf(3);",
+                  "    pm.expect(b.cliente.telefono).to.eql(pm.collectionVariables.get(\"telefonoCliente\"));",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenCliente\", b.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/cliente/verificar-codigo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "cliente",
+                "verificar-codigo"
+              ]
+            },
+            "description": "Entrega el JWT de cliente que usan las reservas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"{{telefonoCliente}}\",\n  \"codigo\": \"{{codigoOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Reservas y limpieza",
+      "item": [
+        {
+          "name": "POST Reserva sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error en formato uniforme { error: { codigo, mensaje, detalles } }\", () => {",
+                  "    const e = pm.response.json().error;",
+                  "    pm.expect(e).to.be.an(\"object\");",
+                  "    pm.expect(e.mensaje).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(e.detalles).to.be.an(\"array\");",
+                  "    pm.expect(e.codigo).to.eql(\"NO_AUTENTICADO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "description": "Sin verificar el celular no se puede reservar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cancha\": \"{{canchaId}}\",\n  \"clienteNombre\": \"Cliente QA Postman\",\n  \"clienteTelefono\": \"{{telefonoCliente}}\",\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"19:00\",\n  \"horaFin\": \"21:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
         {
           "name": "POST Crear reserva (201)",
           "event": [
@@ -823,6 +1109,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
               }
             ],
             "url": {
@@ -834,10 +1124,10 @@
                 "reservas"
               ]
             },
-            "description": "Reserva pública de 19:00 a 21:00. Valor esperado: 2 h x 100.000 = 200.000.",
+            "description": "El cliente verificado reserva de 19:00 a 21:00. Valor esperado: 2 h x 100.000 = 200.000.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cancha\": \"{{canchaId}}\",\n  \"clienteNombre\": \"Cliente QA Postman\",\n  \"clienteTelefono\": \"3001234567\",\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"19:00\",\n  \"horaFin\": \"21:00\"\n}",
+              "raw": "{\n  \"cancha\": \"{{canchaId}}\",\n  \"clienteNombre\": \"Cliente QA Postman\",\n  \"clienteTelefono\": \"{{telefonoCliente}}\",\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"19:00\",\n  \"horaFin\": \"21:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -881,6 +1171,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
               }
             ],
             "url": {
@@ -895,7 +1189,7 @@
             "description": "Regla de negocio: 20:00-22:00 se cruza con la reserva de 19:00-21:00.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cancha\": \"{{canchaId}}\",\n  \"clienteNombre\": \"Cliente QA Postman\",\n  \"clienteTelefono\": \"3001234567\",\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"20:00\",\n  \"horaFin\": \"22:00\"\n}",
+              "raw": "{\n  \"cancha\": \"{{canchaId}}\",\n  \"clienteNombre\": \"Cliente QA Postman\",\n  \"clienteTelefono\": \"{{telefonoCliente}}\",\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"20:00\",\n  \"horaFin\": \"22:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -934,6 +1228,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
               }
             ],
             "url": {
@@ -948,7 +1246,7 @@
             "description": "Caso de error: no se puede reservar en el pasado.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cancha\": \"{{canchaId}}\",\n  \"clienteNombre\": \"Cliente QA Postman\",\n  \"clienteTelefono\": \"3001234567\",\n  \"fecha\": \"2020-01-01\",\n  \"horaInicio\": \"19:00\",\n  \"horaFin\": \"21:00\"\n}",
+              "raw": "{\n  \"cancha\": \"{{canchaId}}\",\n  \"clienteNombre\": \"Cliente QA Postman\",\n  \"clienteTelefono\": \"{{telefonoCliente}}\",\n  \"fecha\": \"2020-01-01\",\n  \"horaInicio\": \"19:00\",\n  \"horaFin\": \"21:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -990,6 +1288,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
               }
             ],
             "url": {
@@ -1083,6 +1385,10 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
               }
             ],
             "url": {
@@ -1135,6 +1441,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
               }
             ],
             "url": {
@@ -1160,6 +1470,52 @@
           }
         },
         {
+          "name": "PATCH Inasistencia antes de jugar (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error en formato uniforme { error: { codigo, mensaje, detalles } }\", () => {",
+                  "    const e = pm.response.json().error;",
+                  "    pm.expect(e).to.be.an(\"object\");",
+                  "    pm.expect(e.mensaje).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(e.detalles).to.be.an(\"array\");",
+                  "    pm.expect(e.codigo).to.eql(\"RESERVA_NO_FINALIZADA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/{{reservaId}}/inasistencia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reservaId}}",
+                "inasistencia"
+              ]
+            },
+            "description": "El administrador no puede registrar la inasistencia de una reserva que no ha terminado."
+          }
+        },
+        {
           "name": "PATCH Cancelar reserva (200)",
           "event": [
             {
@@ -1179,6 +1535,10 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
               }
             ],
             "url": {
@@ -1237,6 +1597,51 @@
           }
         },
         {
+          "name": "DELETE Eliminar reserva como cliente (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Error en formato uniforme { error: { codigo, mensaje, detalles } }\", () => {",
+                  "    const e = pm.response.json().error;",
+                  "    pm.expect(e).to.be.an(\"object\");",
+                  "    pm.expect(e.mensaje).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(e.detalles).to.be.an(\"array\");",
+                  "    pm.expect(e.codigo).to.eql(\"PROHIBIDO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/{{reservaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reservaId}}"
+              ]
+            },
+            "description": "Un token de cliente no sirve para las rutas de administrador."
+          }
+        },
+        {
           "name": "DELETE Eliminar reserva (204)",
           "event": [
             {
@@ -1276,21 +1681,15 @@
           }
         },
         {
-          "name": "GET Reserva eliminada (404)",
+          "name": "GET Reserva eliminada queda en el historial (200)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"Error en formato uniforme { error: { codigo, mensaje, detalles } }\", () => {",
-                  "    const e = pm.response.json().error;",
-                  "    pm.expect(e).to.be.an(\"object\");",
-                  "    pm.expect(e.mensaje).to.be.a(\"string\").and.not.empty;",
-                  "    pm.expect(e.detalles).to.be.an(\"array\");",
-                  "    pm.expect(e.codigo).to.eql(\"NO_ENCONTRADO\");",
-                  "});"
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Se conserva con estado cancelada\", () => pm.expect(pm.response.json().estado).to.eql(\"cancelada\"));"
                 ]
               }
             }
@@ -1301,6 +1700,10 @@
               {
                 "key": "Accept",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
             "url": {
@@ -1313,7 +1716,7 @@
                 "{{reservaId}}"
               ]
             },
-            "description": "Caso de error: el recurso ya no existe."
+            "description": "Eliminar no borra el registro: la reserva se conserva como cancelada."
           }
         },
         {
@@ -1388,6 +1791,22 @@
     },
     {
       "key": "fechaReserva",
+      "value": ""
+    },
+    {
+      "key": "telefonoCliente",
+      "value": ""
+    },
+    {
+      "key": "codigoOtp",
+      "value": ""
+    },
+    {
+      "key": "codigoErrado",
+      "value": ""
+    },
+    {
+      "key": "tokenCliente",
       "value": ""
     }
   ]

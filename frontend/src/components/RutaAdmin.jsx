@@ -1,10 +1,16 @@
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-/** Protege las vistas de administración: sin sesión redirige al inicio de sesión. */
+/** Protege las vistas administrativas y exige una sesión de administrador. */
 export default function RutaAdmin({ children }) {
-  const { usuario } = useAuth();
+  const { usuario, esAdmin } = useAuth();
   const ubicacion = useLocation();
-  if (!usuario) return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
+
+  if (!usuario || !esAdmin) {
+    return (
+      <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />
+    );
+  }
+
   return children;
 }

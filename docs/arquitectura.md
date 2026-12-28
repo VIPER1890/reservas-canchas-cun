@@ -55,14 +55,16 @@ Es un dominio pequeño, fácil de explicar en un video de 5 minutos, que cubre t
 - CRUD completo de **Canchas** y de **Reservas**.
 - Validación de disponibilidad: no se permiten dos reservas confirmadas que se crucen en la misma cancha y fecha.
 - Autenticación del administrador con JWT para las operaciones de gestión de canchas.
-- Cuatro vistas en el frontend: Inicio/Dashboard, Catálogo de canchas, Formulario de reserva/cancha y Detalle de cancha (más una vista de inicio de sesión del administrador).
+- Verificación del celular del cliente con un código de un solo uso (OTP) antes de reservar.
+- Vistas en el frontend: Inicio/Dashboard, Catálogo de canchas, Formulario de reserva/cancha, Detalle de cancha, Mis reservas (cliente), Historial de reservas (administrador) e inicio de sesión del administrador.
 - Despliegue en Google Cloud Free Tier: frontend en Firebase Hosting, API en Cloud Run y base de datos en MongoDB Atlas M0 sobre infraestructura de GCP.
 - Suite de pruebas: colección Postman y pruebas Jest + Supertest.
 
 **Fuera del alcance:**
 
 - Pagos en línea, facturación electrónica y notificaciones por WhatsApp o correo.
-- Registro de clientes con cuenta propia (el cliente reserva con nombre y teléfono).
+- Registro de clientes con cuenta y contraseña. El cliente se identifica verificando su celular con un código de 6 dígitos.
+- Envío real del código por SMS: se simula mostrándolo en pantalla (`OTP_MODO_DEMO`).
 - Múltiples sedes con varios administradores y reservas recurrentes.
 
 ## 3. Requerimientos funcionales
@@ -76,12 +78,16 @@ Es un dominio pequeño, fácil de explicar en un video de 5 minutos, que cubre t
 | RF-05 | Validar que la reserva esté dentro del horario de la cancha, no esté en el pasado y que `horaFin > horaInicio`. | Sistema | Alta |
 | RF-06 | Calcular automáticamente el valor de la reserva (`precioHora × horas`). | Sistema | Media |
 | RF-07 | Modificar la fecha u horario de una reserva, volviendo a validar la disponibilidad. | Cliente / Administrador | Alta |
-| RF-08 | Cancelar o eliminar una reserva. | Cliente / Administrador | Alta |
+| RF-08 | Cancelar una reserva. La reserva se conserva en el historial como `cancelada`. | Cliente / Administrador | Alta |
 | RF-09 | Iniciar sesión como administrador y obtener un token JWT. | Administrador | Alta |
 | RF-10 | Crear, editar, activar/desactivar y eliminar canchas (solo administrador). | Administrador | Alta |
 | RF-11 | Impedir eliminar una cancha que tenga reservas futuras confirmadas (`409`). | Sistema | Media |
 | RF-12 | Ver un tablero con las reservas del día y el número de canchas disponibles. | Administrador | Media |
 | RF-13 | Listar reservas con filtros por cancha, fecha y estado. | Administrador | Media |
+| RF-14 | Verificar el celular del cliente con un código de 6 dígitos antes de crear, consultar o cambiar reservas. | Cliente | Alta |
+| RF-15 | Consultar, modificar y cancelar solo las reservas del celular verificado. | Cliente | Alta |
+| RF-16 | Limitar a 2 las reservas futuras confirmadas por celular (`409`). | Sistema | Media |
+| RF-17 | Registrar inasistencias y bloquear 7 días el celular con 2 inasistencias en 12 meses (`403`). | Administrador / Sistema | Media |
 
 ## 4. Requerimientos no funcionales
 
@@ -165,8 +171,8 @@ frontend/
 
 ### 5.4 Flujo principal: crear una reserva
 
-1. El cliente elige cancha, fecha y horario en el formulario. React valida campos obligatorios, formato de teléfono y que `horaFin > horaInicio`.
-2. La SPA envía `POST /api/reservas` con el cuerpo JSON por HTTPS.
+1. El cliente verifica su celular con un código de 6 dígitos y recibe un token de 30 minutos. Luego elige cancha, fecha y horario en el formulario. React valida campos obligatorios, formato de teléfono y que `horaFin > horaInicio`.
+2. La SPA envía `POST /api/reservas` con el cuerpo JSON y el token por HTTPS.
 3. Express aplica `helmet`, `cors` y `express.json`; el validador revisa el esquema y responde `400` si hay errores.
 4. El servicio de reservas busca la cancha (`404` si no existe o está inactiva), comprueba que el horario esté dentro de `horaApertura`–`horaCierre` y busca reservas confirmadas que se crucen:
    `cancha = X AND fecha = F AND estado = 'confirmada' AND horaInicio < nuevaFin AND horaFin > nuevaInicio`.
@@ -205,6 +211,9 @@ El detalle de aprovisionamiento, comandos y evidencias de consola se documenta e
 |---|---|---|
 | Cancha **tiene** Reservas | 1 : N (una cancha tiene cero o muchas reservas; cada reserva pertenece a una sola cancha) | Referencia `reserva.cancha` (`ObjectId`, `ref: 'Cancha'`), consultada con `populate`. |
 | Usuario **administra** Canchas | 1 : N | Referencia `cancha.creadaPor` (`ObjectId`, `ref: 'Usuario'`). |
+| Reserva **registra** Inasistencia | 1 : 0..1 | Referencia `inasistencia.reserva` con índice único. |
+| Usuario **registra** Inasistencias | 1 : N | Referencia `inasistencia.registradaPor` (`ObjectId`, `ref: 'Usuario'`). |
+| CodigoOTP y Reservas | Lógica, por celular | `codigosotp.telefono` coincide con `reserva.clienteTelefono`; no hay referencia porque el código se borra solo (índice TTL). |
 
 Se eligió **referenciar** en lugar de embeber las reservas dentro de la cancha porque las reservas crecen sin límite, se consultan y modifican por separado, y el CRUD de reservas es independiente.
 
@@ -217,7 +226,11 @@ Se eligió **referenciar** en lugar de embeber las reservas dentro de la cancha 
 | `horaFin > horaInicio`, horario dentro de apertura y cierre, fecha no pasada | Servicio de reservas | `400 Bad Request` |
 | La cancha referenciada existe y está activa | Servicio de reservas | `404 Not Found` |
 | Sin cruce con otra reserva confirmada de la misma cancha y fecha | Servicio de reservas | `409 Conflict` |
-| No eliminar una cancha con reservas futuras confirmadas | Servicio de canchas | `409 Conflict` |
+| No retirar una cancha con reservas futuras confirmadas | Servicio de canchas | `409 Conflict` |
+| Máximo 2 reservas futuras confirmadas por celular | Servicio de reservas | `409 Conflict` |
+| Una inasistencia por reserva, solo si la reserva ya terminó | Servicio de reservas e índice único | `409 Conflict` |
+| Celular con 2 inasistencias en 12 meses: bloqueo de 7 días | Servicio de inasistencias | `403 Forbidden` |
+| Máximo 5 solicitudes de código por hora y 5 intentos por código | Servicio de autenticación de clientes | `429 Too Many Requests` |
 
 ### 7.3 Índices
 
@@ -229,6 +242,11 @@ canchaSchema.index({ nombre: 1 }, { unique: true });
 canchaSchema.index({ deporte: 1, activa: 1 });
 // Usuario: email único
 usuarioSchema.index({ email: 1 }, { unique: true });
+// Inasistencia: consulta por celular y una sola por reserva
+inasistenciaSchema.index({ telefono: 1, createdAt: -1 });
+inasistenciaSchema.index({ reserva: 1 }, { unique: true });
+// CodigoOTP: MongoDB borra el documento al llegar a eliminarEn
+codigoOTPSchema.index({ eliminarEn: 1 }, { expireAfterSeconds: 0 });
 ```
 
 ### 7.4 Ejemplo de documentos
@@ -262,23 +280,26 @@ usuarioSchema.index({ email: 1 }, { unique: true });
 
 ## 8. Diseño preliminar de la API REST
 
-URL base: `https://<servicio>.run.app/api` · Formato: JSON · Autenticación: `Authorization: Bearer <JWT>` en las rutas marcadas 🔒.
+URL base: `https://<servicio>.run.app/api` · Formato: JSON · Autenticación: `Authorization: Bearer <JWT>` en las rutas marcadas 🔒 (administrador) y 👤 (administrador o cliente verificado).
 
 | Método | Ruta | Descripción | Respuestas |
 |---|---|---|---|
 | `POST` | `/auth/login` | Inicia sesión del administrador y devuelve un JWT. | `200`, `400`, `401` |
+| `POST` | `/auth/cliente/solicitar-codigo` | Genera el código de verificación del celular. | `200`, `400`, `403`, `429` |
+| `POST` | `/auth/cliente/verificar-codigo` | Verifica el código y devuelve un JWT de cliente (30 min). | `200`, `400`, `401`, `403`, `429` |
 | `GET` | `/canchas?deporte=futbol5&activa=true` | Lista canchas con filtros. | `200` |
 | `GET` | `/canchas/:id` | Detalle de una cancha. | `200`, `400`, `404` |
 | `GET` | `/canchas/:id/disponibilidad?fecha=AAAA-MM-DD` | Horarios ocupados de la cancha en la fecha. | `200`, `400`, `404` |
 | `POST` | `/canchas` 🔒 | Crea una cancha. | `201`, `400`, `401`, `403`, `409` |
 | `PUT` | `/canchas/:id` 🔒 | Actualiza una cancha. | `200`, `400`, `401`, `403`, `404` |
-| `DELETE` | `/canchas/:id` 🔒 | Elimina una cancha sin reservas futuras. | `204`, `401`, `403`, `404`, `409` |
-| `GET` | `/reservas?cancha=:id&fecha=AAAA-MM-DD&estado=confirmada` | Lista reservas con filtros. | `200` |
-| `GET` | `/reservas/:id` | Detalle de una reserva (incluye la cancha). | `200`, `400`, `404` |
-| `POST` | `/reservas` | Crea una reserva validando disponibilidad. | `201`, `400`, `404`, `409` |
-| `PUT` | `/reservas/:id` | Modifica una reserva y revalida disponibilidad. | `200`, `400`, `404`, `409` |
-| `PATCH` | `/reservas/:id/cancelar` | Cambia el estado a `cancelada`. | `200`, `404` |
-| `DELETE` | `/reservas/:id` 🔒 | Elimina una reserva. | `204`, `401`, `403`, `404` |
+| `DELETE` | `/canchas/:id` 🔒 | Retira (desactiva) una cancha sin reservas futuras. | `204`, `401`, `403`, `404`, `409` |
+| `GET` | `/reservas?cancha=:id&fecha=AAAA-MM-DD&estado=confirmada` 👤 | Lista reservas con filtros. El cliente solo recibe las suyas. | `200`, `401` |
+| `GET` | `/reservas/:id` 👤 | Detalle de una reserva (incluye la cancha). | `200`, `400`, `401`, `404` |
+| `POST` | `/reservas` 👤 | Crea una reserva validando disponibilidad. | `201`, `400`, `401`, `403`, `404`, `409` |
+| `PUT` | `/reservas/:id` 👤 | Modifica una reserva y revalida disponibilidad. | `200`, `400`, `401`, `403`, `404`, `409` |
+| `PATCH` | `/reservas/:id/cancelar` 👤 | Cambia el estado a `cancelada`. | `200`, `401`, `403`, `404` |
+| `PATCH` | `/reservas/:id/inasistencia` 🔒 | Registra que el cliente no asistió. | `201`, `401`, `403`, `404`, `409` |
+| `DELETE` | `/reservas/:id` 🔒 | Retira una reserva y la conserva como `cancelada`. | `204`, `401`, `403`, `404` |
 | `GET` | `/health` | Verificación de vida para Cloud Run y pruebas de conectividad. | `200` |
 
 Cualquier error no controlado responde `500` con un mensaje genérico (sin exponer la traza). Formato de error uniforme:
@@ -340,6 +361,7 @@ La matriz RACI completa por tarea está en [`docs/matriz-roles.md`](matriz-roles
 | Arranque en frío de Cloud Run (primera petición lenta tras inactividad). | Medio | Imagen `alpine` pequeña; llamar a `/health` antes de la demo del video. |
 | Atlas pausa el clúster M0 tras 30 días sin conexiones. | Medio | Uso continuo durante el semestre; script de datos semilla para recrear. |
 | Lista de IP abierta en Atlas por la IP dinámica de Cloud Run. | Medio | Usuario con permisos mínimos, contraseña fuerte, TLS obligatorio y URI solo en variables de entorno. |
+| El código de verificación se muestra en pantalla porque no hay proveedor de SMS: cualquiera puede verificar un número ajeno. | Medio | Simulación académica aislada en `OTP_MODO_DEMO`; para un uso real se conecta un SMS y se apaga la variable. |
 | Superar la capa gratuita y generar cobros. | Bajo | `max-instances=2`, alerta de presupuesto en USD 1, sin servicios de pago (Cloud SQL, balanceadores). |
 | Reservas simultáneas al mismo horario (condición de carrera). | Bajo | Validación en el servicio más índice por cancha y fecha; aceptable para el volumen del MVP. |
 | Participación desigual en el repositorio. | Alto para la nota | Matriz RACI, ramas por tarea y *pull requests* revisados por el compañero. |

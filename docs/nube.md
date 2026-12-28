@@ -155,6 +155,7 @@ Variables del servicio de Cloud Run (las define `infra/gcp/03-desplegar-backend.
 | `CORS_ORIGIN` | Variable de entorno | `https://<PROYECTO>.web.app,https://<PROYECTO>.firebaseapp.com` |
 | `TZ_NEGOCIO` | Variable de entorno | `America/Bogota` |
 | `JWT_EXPIRES_IN` | Variable de entorno | `8h` |
+| `OTP_MODO_DEMO` | Variable de entorno | `true`: no hay proveedor de SMS y el código de verificación se muestra en pantalla (simulación académica) |
 | `MONGODB_URI` | **Secret Manager** `mongodb-uri:latest` | `mongodb+srv://canchaya-app:***@….mongodb.net/canchaya?...` |
 | `JWT_SECRET` | **Secret Manager** `jwt-secret:latest` | 96 caracteres hexadecimales aleatorios |
 
